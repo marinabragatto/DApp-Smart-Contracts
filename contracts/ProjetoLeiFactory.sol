@@ -49,8 +49,8 @@ contract ProjetoLeiFactory {
         nomesDeputados[_endereco] = _nome;
     }
 
-    function criaProjetoLei(string memory _autor, string memory _titulo, string memory _ementa, string memory _justificativa) public acessoRestrito {
-        ProjetoLei pl = new ProjetoLei(_autor, _titulo, _ementa, _justificativa, (totalDeputados/2)+1, totalDeputados);
+    function criaProjetoLei(string memory _autor, string memory _titulo, string memory _ementa, string memory _justificativa, bytes32 _hash_projeto) public acessoRestrito {
+        ProjetoLei pl = new ProjetoLei(_autor, _titulo, _ementa, _justificativa, (totalDeputados/2)+1, totalDeputados, _hash_projeto);
         PL.push(pl);
 
         emit NovoPL(address(pl), _titulo);
@@ -62,7 +62,7 @@ contract ProjetoLeiFactory {
         emit NovoVoto(address(PL[_indicePL]), msg.sender, nomesDeputados[msg.sender]);
 
         // se todos os deputados votam finaliza a votação
-        if(ProjetoLei(address(PL[_indicePL])).contadorVotos() == totalDeputados){
+        if(ProjetoLei(address(PL[_indicePL])).votosTotais() == totalDeputados){
             finalizaProjetoLei(_indicePL);
         }
     }

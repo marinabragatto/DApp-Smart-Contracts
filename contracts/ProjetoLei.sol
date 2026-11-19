@@ -2,51 +2,56 @@
 pragma solidity ^0.8.28;
 
 contract ProjetoLei {
+    
+    struct Projeto {
+        string  autor; // quem propôs o projeto
+        string titulo; // título do projeto
+        string ementa;  // resumo do objetivo do projeto
+        string justificativa; // explicação da necessidade e relevância do projeto
+        bytes32 hash_arquivo; // hash do arquivo
+    }
+  
+    enum StatusProjeto
+    {
+        EM_VOTACAO, // Votacao ocorrendo
+        APROVADO, // Passa para próxima etapa
+        REPROVADO, // Não segue para as póximas fases
+        SEM_QUORUM // Não houve votos suficientes
+    }
+
+    enum TipoVoto{
+        PENDENTE,
+        CONTRA,
+        FAVORAVEL
+    }
+
+    Projeto public projeto;
+
+    StatusProjeto public status;
+
     // prazo do projeto
     uint256 public prazo;
 
     // endereço do contrato factory que criou esse
     address public projetoLeiFactory;
-
-    // quem propôs o projeto
-    string public autor;
     
-    // título do projeto
-    string public titulo;
-    
-    // resumo do objetivo do projeto
-    string public ementa;
-    
-    // explicação da necessidade e relevância do projeto
-    string public justificativa;
-
-    // status do projeto
-    // aprovado - passa para próxima etapa
-    // reprovado - não segue para as póximas fases
-    // não há quórum - não houve votos suficientes
-    string public status;
-
     // total de deputados a votar
     uint public quorumMinimo;
     uint public totalDeputados;
-    uint public contadorVotos;
+    uint public votosFavoraveis;
+    uint public votosContrarios;
+
 
     // mapping com os votos dos deputados para um determinado PL
-    // true == voto 'sim'
-    // false == voto 'não'
-    mapping(address => bool) votos;
-
-    // como o padrão do mapping é inicializar os campos bool com false
-    // será usado um novo mapping para armazenar que já votou
-    mapping(address => bool) votou;
+    mapping(address => TipoVoto) votos;
 
     // endereço de deputados que votaram
     address[] public deputados;
 
     // evento que emite o estado final de um PL
-    event EstadoPL(address indexed _enderecoContrato, string _status);
+    event EstadoPL(address indexed _enderecoContrato, StatusProjeto _status);
 
-    constructor(string memory _autor, string memory _titulo, string memory _ementa, string memory _justificativa, uint _quorumMinimo, uint _totalDeputados){
+    constructor(string memory _autor, string memory _titulo, string memory _ementa, string memory _justificativa, uint _quorumMinimo, uint _totalDeputados, bytes32 _hash_projeto){
         require(bytes(_autor).length > 0, "Autor nao informado");
         require(bytes(_titulo).length > 0, "Titulo nao informado");
         require(bytes(_ementa).length > 0, "Ementa nao informado");
@@ -54,14 +59,14 @@ contract ProjetoLei {
         require(_totalDeputados > 0, "Total de deputados invalido");
         require(_quorumMinimo == (_totalDeputados / 2) + 1, "Quorum minimo invalido");
 
-        autor = _autor;
-        titulo = _titulo;
-        ementa = _ementa;
-        justificativa = _justificativa;
+
+
+        projeto =  Projeto(_autor, _titulo, _ementa, _justificativa, _hash_projeto);
         quorumMinimo = _quorumMinimo;
         totalDeputados = _totalDeputados;
-        contadorVotos = 0;
-
+        votosFavoraveis = 0;
+        votosContrarios = 0;
+        status =  StatusProjeto.EM_VOTACAO;
         projetoLeiFactory = msg.sender;
 
         prazo = block.timestamp + 2 minutes;
@@ -77,49 +82,46 @@ contract ProjetoLei {
         _;
     }
 
-    function vota(address _enderecoDeputado, bool _voto) public restricaoChamada prazoFinalizado{
-        require(bytes(status).length == 0, "Projeto de lei ja finalizado");
-        require(votou[_enderecoDeputado] == false, "Deputado ja votou");
+    function votosTotais()  public view returns (uint) {
+        return votosContrarios+votosFavoraveis;
+    }
 
-        votos[_enderecoDeputado] = _voto;
-        votou[_enderecoDeputado] = true;
+    function vota(address _enderecoDeputado, bool _voto) public restricaoChamada prazoFinalizado{
+        require(status == StatusProjeto.EM_VOTACAO, "Projeto de lei ja finalizado");
+        require(votos[_enderecoDeputado] == TipoVoto.PENDENTE, "Deputado ja votou");
+        
+        if (_voto == true){
+            votos[_enderecoDeputado] = TipoVoto.FAVORAVEL;
+            votosFavoraveis++;
+        }
+        else if(_voto == false){
+            votos[_enderecoDeputado] = TipoVoto.CONTRA;
+            votosContrarios++;
+        }
 
         deputados.push(_enderecoDeputado);
 
-        contadorVotos += 1;
+        
     }
 
     function finalizaVotacao() public restricaoChamada {
-        require(bytes(status).length == 0, "Projeto de lei ja finalizado");
-        require(block.timestamp >= prazo || contadorVotos == totalDeputados, "Votacao ainda em andamento");
+        
+        require(status == StatusProjeto.EM_VOTACAO, "Projeto de lei ja finalizado");
+        require(block.timestamp >= prazo || votosTotais() == totalDeputados, "Votacao ainda em andamento");
 
-        if (contadorVotos < quorumMinimo) {
-            status = "Nao ha quorum";
+        if (votosTotais() < quorumMinimo) {
+            status = StatusProjeto.SEM_QUORUM;
         } 
         else {
-            uint votosFavoraveis = contaVotosFavoraveis();
-            if (votosFavoraveis > contadorVotos / 2) {
-                status = "aprovado";
+            if (votosFavoraveis > votosTotais() / 2) {
+                status = StatusProjeto.APROVADO;
             } 
             else {
-                status = "reprovado";
+                status = StatusProjeto.REPROVADO;
             }
         }
 
         emit EstadoPL(address(this), status);
-}
-
-    function contaVotosFavoraveis() public view restricaoChamada returns(uint) {
-        uint votosFavoraveis = 0;
-
-        for (uint256 i = 0; i < deputados.length; i++) {
-            if (votou[deputados[i]]) {
-                if(votos[deputados[i]]){
-                    votosFavoraveis += 1;
-                }
-            }
-        }
-
-        return votosFavoraveis;
     }
+
 }
