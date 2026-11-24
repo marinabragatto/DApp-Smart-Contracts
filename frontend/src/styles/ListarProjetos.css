@@ -1,0 +1,146 @@
+
+.projects-section {
+    margin-top: 28px;
+    padding: 28px;
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 16px;
+}
+
+.projects-section .section-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 26px;
+}
+
+.projects-count {
+    background: #eff4ff;
+    color: #244b91;
+    padding: 8px 14px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.projects-list {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.project-card {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    padding: 20px;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    background: #ffffff;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.project-card:hover {
+    border-color: #b7c8e8;
+    box-shadow: 0 4px 14px rgba(30, 50, 90, 0.06);
+}
+
+.project-icon {
+    width: 48px;
+    height: 48px;
+    min-width: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #eff4ff;
+    border-radius: 12px;
+    font-size: 23px;
+}
+
+.project-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.project-number {
+    color: #3157a4;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.7px;
+}
+
+.project-info h3 {
+    margin: 6px 0;
+    color: #172033;
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.project-info p {
+    margin: 0;
+    color: #64748b;
+    font-size: 12px;
+    overflow-wrap: anywhere;
+}
+
+.project-action {
+    padding: 11px 16px;
+    border: 1px solid #244b91;
+    border-radius: 8px;
+    background: #ffffff;
+    color: #244b91;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.project-action:hover {
+    background: #244b91;
+    color: #ffffff;
+}
+
+.projects-message {
+    padding: 48px 20px;
+    text-align: center;
+    color: #64748b;
+    background: #f8fafc;
+    border-radius: 12px;
+}
+
+.projects-message > span {
+    font-size: 32px;
+}
+
+.projects-message h3 {
+    color: #263449;
+    margin: 12px 0 8px;
+}
+
+.projects-message p {
+    font-size: 14px;
+}
+
+.projects-message.error {
+    color: #b42318;
+}
+
+@media (max-width: 768px) {
+    .projects-section {
+        padding: 18px;
+    }
+
+    .project-card {
+        align-items: flex-start;
+        flex-wrap: wrap;
+    }
+
+    .project-info {
+        width: calc(100% - 70px);
+    }
+
+    .project-action {
+        width: 100%;
+    }
+}

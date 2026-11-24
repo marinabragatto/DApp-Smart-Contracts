@@ -4,10 +4,15 @@ import { connectWallet, getCurrentNetwork, getProvider, getSigner } from "../ser
 import { useLocation, useNavigate } from "react-router-dom";
 import {WalletContext}  from "../context/WalletContext";
 import "../styles/Perfil.css";    
+import Navbar from "../components/Navbar";
 
 function Perfil(){
     const {account, provider, signer, nomeDept} = useContext(WalletContext);
     const navigate = useNavigate();
+
+    async function handleCriarProjeto(){
+        navigate("/perfil/criar-projeto");
+    }
 
 
     if(!account){
@@ -18,47 +23,11 @@ function Perfil(){
             </div>
         );
     }
+
     return (
         <div className="dashboard">
 
-            <aside className="sidebar">
-                <div className="brand">
-                    <div className="brand-icon">⚖</div>
-                    <div>
-                        <h2>LeiChain</h2>
-                        <span>Democracia em blockchain</span>
-                    </div>
-                </div>
-
-                <div className="menu">
-                    <p className="menu-label">MENU PRINCIPAL</p>
-
-                    <button className="menu-item active">
-                        <span>▦</span> Visão geral
-                    </button>
-
-                    <button className="menu-item">
-                        <span>📄</span> Projetos de lei
-                    </button>
-
-                    {nomeDept && (
-                        <>
-                            <p className="menu-label">ÁREA DO DEPUTADO</p>
-                            <button className="menu-item">
-                                <span>＋</span> Criar projeto
-                            </button>
-                            <button className="menu-item">
-                                <span>✓</span> Votações
-                            </button>
-                        </>
-                    )}
-                </div>
-
-                <div className="sidebar-bottom">
-                    <span className="flag">🇧🇷</span>
-                    <p>Transparência e participação</p>
-                </div>
-            </aside>
+            <Navbar nomeDept={nomeDept} active="perfil" />
 
             <main className="main-content">
 
@@ -122,7 +91,10 @@ function Perfil(){
                                         Apresente uma nova proposta legislativa
                                         para votação.
                                     </p>
-                                    <button className="primary-button">
+                                    <button
+                                        className="primary-button"
+                                        onClick={handleCriarProjeto}
+                                    >
                                         Novo projeto <span>→</span>
                                     </button>
                                 </div>

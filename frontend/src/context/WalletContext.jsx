@@ -13,6 +13,8 @@ function WalletProvider({children}){
     const [contract, SetContract] = useState(null);
     const [isDept, SetIsDept] = useState(null);
     const [nomeDept, SetNomeDept] = useState(null);
+    const [factory, SetFactory] = useState(null);
+
 
 
     async function handleAccountChange(accounts) {
@@ -30,6 +32,7 @@ function WalletProvider({children}){
                 console.log("nome depto:" , nomeDept);
                 SetSigner(sig); 
                 SetNomeDept(nomeDept);
+                SetFactory(factory);
                 SetIsDept(nomeDept !== null);
             }
 
@@ -37,7 +40,7 @@ function WalletProvider({children}){
 
     useEffect(() =>{
         window.ethereum.on("accountsChanged", handleAccountChange)
-    },[]);
+    },[provider]);
 
     return (
         <WalletContext.Provider
@@ -48,9 +51,11 @@ function WalletProvider({children}){
                 contract,
                 nomeDept,
                 isDept,
+                factory,
 
                 SetIsDept,
                 SetNomeDept,
+                SetFactory,
                 SetProvider,
                 SetAccount,
                 SetSigner,

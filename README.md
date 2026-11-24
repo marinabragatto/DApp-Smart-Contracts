@@ -25,7 +25,7 @@ Deixe este terminal aberto.
 ### 3. Publicar o contrato (Terminal 2)
 
 ```sh
-npx hardhat run ignition/modules/ProjetoLeiFactory.js --network localhost
+npx hardhat run ignition/modules/ProjetoLeiFactory.cjs --network localhost
 ```
 
 ### 4. Rodar o site (Terminal 3)

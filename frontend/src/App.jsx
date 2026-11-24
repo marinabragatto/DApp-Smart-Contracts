@@ -5,6 +5,8 @@ import { BrowserRouter, Routes, Route} from "react-router-dom";
 import Perfil from './pages/Perfil';
 // import { WalletProvider } from './context/WalletContext';
 import WalletProvider from './context/WalletContext';
+import CriarProjeto from './pages/CriarProjeto.jsx'
+import ListarProjetos from './pages/ListarProjetos.jsx';
 
 function App() {
   const [count, setCount] = useState(0)
@@ -15,6 +17,8 @@ function App() {
         <Routes>
           <Route path="/" element={<Initial/>}/>
           <Route path="/perfil" element={<Perfil/>}/>
+          <Route path="/perfil/criar-projeto" element={<CriarProjeto/>}/>
+          <Route path="/listar-projetos" element={<ListarProjetos/>}/>
         </Routes>
       </WalletProvider>
     </BrowserRouter>

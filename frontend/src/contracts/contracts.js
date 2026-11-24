@@ -22,3 +22,11 @@ export async function getFactory(signer){
 
     return factory;
 }
+
+
+export async function registrarProjetoLei(factory, autor, titulo, ementa, justificativa, hash_projeto){
+    console.log("Endereço da Factory:", ContractAddress.ProjetoLeiFactory);
+
+    const retorno = await factory.criaProjetoLei(autor, titulo, ementa, justificativa, hash_projeto);
+
+}
