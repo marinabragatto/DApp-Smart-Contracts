@@ -7,6 +7,8 @@ import Navbar from "../components/Navbar";
 
 import "../styles/ListarProjetos.css";
 
+import { getTodosProjetosLei } from "../contracts/contracts";
+
 function ListarProjetos() {
 
     const { factory, nomeDept, account } = useContext(WalletContext);
@@ -20,15 +22,15 @@ function ListarProjetos() {
     useEffect(() => {
 
         async function carregarProjetos() {
-
+            const retorno = await getTodosProjetosLei(factory);
             
         }
 
         carregarProjetos();
 
-        return () => {
-            ativo = false;
-        };
+        // return () => {
+        //     ativo = false;
+        // };
 
     }, [factory]);
 

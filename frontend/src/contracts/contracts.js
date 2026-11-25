@@ -30,3 +30,15 @@ export async function registrarProjetoLei(factory, autor, titulo, ementa, justif
     const retorno = await factory.criaProjetoLei(autor, titulo, ementa, justificativa, hash_projeto);
 
 }
+
+
+export async function getTodosProjetosLei(factory){
+    console.log("Endereço da Factory:", ContractAddress.ProjetoLeiFactory);
+
+    const retorno = await factory.getProjetosLei();
+    console.log(retorno);
+    return retorno;
+
+    // tem que ver como retorna
+
+}
