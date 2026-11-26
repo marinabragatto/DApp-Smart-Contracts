@@ -2,6 +2,7 @@
 import { useContext, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
+// Importa o contexto que contém as informações compartilhadas sobre a carteira e a conexão com a blockchain.
 import { WalletContext } from "../context/WalletContext";
 import Navbar from "../components/Navbar";
 
@@ -15,24 +16,59 @@ function ListarProjetos() {
 
     const navigate = useNavigate();
 
+    // O useState() permite armazenar informações que podem mudar ao longo da execução do componente
     const [projetos, setProjetos] = useState([]);
     const [loading, setLoading] = useState(true);
     const [erro, setErro] = useState("");
 
+    // O useEffect() permite executar ações externas à renderização, como consultar uma API, acessar a blockchain ou registrar listeners de eventos
     useEffect(() => {
 
+        if(!factory) return;
+
         async function carregarProjetos() {
-            const retorno = await getTodosProjetosLei(factory);
-            
+            try{
+                const retorno = await getTodosProjetosLei(factory);
+                console.log("Projetos encontrados:", retorno);
+
+                setProjetos(retorno);
+            }
+            catch(error){
+                console.error(error);
+                setErro("Erro ao carregar os projetos de lei");
+            }
+            finally{
+                setLoading(false);
+            }
+
         }
 
         carregarProjetos();
 
-        // return () => {
-        //     ativo = false;
-        // };
-
     }, [factory]);
+
+    function getProjetoStatus(projeto){
+        switch(projeto.status){
+            case 0:
+                if(Date.now() >= projeto.prazo * 1000){
+                    return "Aguardando finalização";
+                }
+                return "Em votação";
+            
+            case 1:
+                return "Aprovado";
+
+            case 2:
+                return "Reprovado";
+
+            case 3:
+                return "Sem quórum";
+
+            default:
+                return "Status desconhecido";
+        }
+    }
+
 
     return (
         <div className="dashboard">
@@ -123,7 +159,7 @@ function ListarProjetos() {
 
                         <div className="projects-list">
 
-                            {projetos.map((projeto, index) => (
+                            {projetos.map((projeto) => (
 
                                 <article
                                     className="project-card"
@@ -137,10 +173,49 @@ function ListarProjetos() {
                                     <div className="project-info">
 
                                         <span className="project-number">
-                                            PROJETO #{projetos.length - index}
+                                            PROJETO #{projeto.indice + 1}
                                         </span>
 
                                         <h3>{projeto.titulo}</h3>
+
+                                        <p>
+                                            Autor: {projeto.autor}
+                                        </p>
+
+                                        <p>
+                                            {projeto.ementa}
+                                        </p>
+
+                                        <span className="project-status">
+                                            {getProjetoStatus(projeto)}
+                                        </span>
+
+                                        <p>
+                                            Prazo: {
+                                                new Date(projeto.prazo * 1000)
+                                                    .toLocaleString("pt-BR")
+                                            }
+                                        </p>
+
+                                        <div className="project-votes">
+
+                                            <span className="vote-favorable">
+                                                Favoráveis: {projeto.votosFavoraveis}
+                                            </span>
+
+                                            <span className="vote-against">
+                                                Contrários: {projeto.votosContrarios}
+                                            </span>
+
+                                            <span className="vote-pending">
+                                                Pendentes: {
+                                                    projeto.totalDeputados
+                                                    - projeto.votosFavoraveis
+                                                    - projeto.votosContrarios
+                                                }
+                                            </span>
+
+                                        </div>
 
                                         <p>
                                             Contrato: {projeto.endereco}
@@ -151,9 +226,7 @@ function ListarProjetos() {
                                     <button
                                         className="project-action"
                                         onClick={() =>
-                                            navigate(
-                                                `/projeto/${projeto.endereco}`
-                                            )
+                                            navigate(`/projeto/${projeto.endereco}`)
                                         }
                                     >
                                         Consultar projeto →

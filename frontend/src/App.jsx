@@ -7,6 +7,7 @@ import Perfil from './pages/Perfil';
 import WalletProvider from './context/WalletContext';
 import CriarProjeto from './pages/CriarProjeto.jsx'
 import ListarProjetos from './pages/ListarProjetos.jsx';
+import DetalhesProjeto from './pages/DetalhesProjeto.jsx';
 
 function App() {
   const [count, setCount] = useState(0)
@@ -19,6 +20,7 @@ function App() {
           <Route path="/perfil" element={<Perfil/>}/>
           <Route path="/perfil/criar-projeto" element={<CriarProjeto/>}/>
           <Route path="/listar-projetos" element={<ListarProjetos/>}/>
+          <Route path="/projeto/:endereco" element={<DetalhesProjeto/>}/>
         </Routes>
       </WalletProvider>
     </BrowserRouter>

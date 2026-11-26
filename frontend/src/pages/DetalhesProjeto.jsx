@@ -1,0 +1,460 @@
+import { useParams, useNavigate } from "react-router-dom";
+import { useContext, useEffect, useState } from "react";
+import { WalletContext } from "../context/WalletContext";
+import { getProjetoLei, votarProjetoLei, finalizarProjetoLei } from "../contracts/contracts";
+import Navbar from "../components/Navbar";
+
+import "../styles/DetalhesProjeto.css";
+
+function DetalhesProjeto() {
+
+    const { endereco } = useParams();
+
+    const { factory, nomeDept, account, isDept } = useContext(WalletContext);
+    const navigate = useNavigate();
+
+    const [projeto, setProjeto] = useState(null);
+    const [loading, setLoading] = useState(true);
+    // indica se existe uma transação de votação em andamento
+    const [votando, setVotando] = useState(false);
+    // Esse estado permitirá desabilitar o botão enquanto aguardamos a confirmação da transação
+    const [finalizando, setFinalizando] = useState(false);
+    const [erro, setErro] = useState("");
+
+    useEffect(() => {
+
+        if (!factory || !endereco) return;
+
+        async function carregarProjeto() {
+            setLoading(true);
+            setErro("");
+
+            try{
+                const retorno = await getProjetoLei(factory, endereco);
+                console.log("Projeto consultado:", retorno);
+
+                setProjeto(retorno);
+            } 
+            catch (error){
+                console.error(error);
+                setErro("Erro ao consultar o Projeto de Lei");
+            } 
+            finally{
+                setLoading(false);
+            }
+        }
+
+        carregarProjeto();
+
+    }, [factory, endereco]);
+
+    if(erro){
+        return <p>{erro}</p>;
+    }
+
+    if(loading || !projeto){
+        return <p>Carregando projeto...</p>;
+    }
+
+    // O find() procura, no array de votos, o deputado cujo endereço corresponde à carteira atualmente conectada
+    const deputadoAtual = projeto.votos.find(deputado => deputado.endereco.toLowerCase() === account?.toLowerCase());
+    // Uma pessoa só pode votar se for um deputado cadsatrado, ainda não votou, o PL está em votação e dentro do prazo
+    const podeVotar = isDept && deputadoAtual?.voto === 0 && projeto.status === 0 && Date.now() < projeto.prazo * 1000;
+    // Uma votação só pode ser finalizada por uma pessoa com carteira conectada, se o contrato está com o status == 0 (em votação) e se o prazo terminou
+    const podeFinalizarVotacao = Boolean(account) && projeto.status === 0 && Date.now() >= projeto.prazo * 1000;
+
+    console.log("Deputado atual:", deputadoAtual);
+    console.log("Pode votar:", podeVotar);
+    console.log("Pode finalizar:", podeFinalizarVotacao);
+
+    function getProjetoStatus(projeto) {
+        switch (projeto.status) {
+            case 0:
+                if (Date.now() >= projeto.prazo * 1000) {
+                    return "Aguardando finalização";
+                }
+                return "Em votação";
+            case 1:
+                return "Aprovado";
+            case 2:
+                return "Reprovado";
+            case 3:
+                return "Sem quórum";
+            default:
+                return "Status desconhecido";
+        }
+    }
+
+    function getVotoStatus(voto) {
+        switch (voto) {
+            case 0:
+                return "Pendente";
+            case 1:
+                return "Contrário";
+            case 2:
+                return "Favorável";
+            default:
+                return "Desconhecido";
+        }
+    }
+
+    async function handleVoto(voto){
+        if(!podeVotar || votando) return;
+
+        try{
+            // seta votando pra verdade
+            setVotando(true);
+
+            // chama a função de votar do contarct.js
+            await votarProjetoLei(factory, projeto.indice, voto);
+            
+            // pega o projeto que foi votado 
+            const retorno = await getProjetoLei(factory, endereco);
+            // atualiza ele no frontend
+            setProjeto(retorno);
+
+            alert("Voto registrado com sucesso!");
+        }
+        catch(error){
+            console.error("Erro ao registrar voto:", error);
+            alert("Não foi possível registrar o voto.");
+        }
+        finally{
+            setVotando(false);
+        }
+    }
+
+    async function handleFinalizarVotacao(){
+        if(!podeFinalizarVotacao || finalizando) return;
+
+        try{
+            setFinalizando(true);
+
+            await finalizarProjetoLei(factory, projeto.indice);
+            
+            const retorno = await getProjetoLei(factory, endereco);
+            setProjeto(retorno);
+
+            alert("Votação finalizada com sucesso!");
+        }
+        catch(error){
+            console.error("Erro ao finalizar votação:", error);
+            alert("Não foi possível finalizar a votação.");
+        }
+        finally{
+            setFinalizando(false);
+        }
+    }
+
+
+    return (
+        <div className="dashboard">
+
+            <Navbar
+                nomeDept={nomeDept}
+                active="listar-projetos"
+            />
+
+            <main className="main-content">
+
+                <header className="topbar">
+                    <div>
+                        <span className="breadcrumb">
+                            LeiChain / Projetos de lei / Detalhes
+                        </span>
+
+                        <h1>Detalhes do projeto</h1>
+                    </div>
+
+                    <div className="wallet-info">
+                        <span className="wallet-status"></span>
+
+                        <span>
+                            {account
+                                ? "Carteira conectada"
+                                : "Carteira desconectada"}
+                        </span>
+
+                        <strong>
+                            {account
+                                ? `${account.slice(0, 6)}...${account.slice(-4)}`
+                                : "Não conectada"}
+                        </strong>
+                    </div>
+                </header>
+
+                <div className="detalhes-projeto">
+
+                    <button
+                        className="detalhes-voltar"
+                        onClick={() => navigate("/listar-projetos")}
+                    >
+                        ← Voltar aos projetos
+                    </button>
+
+                    <section className="welcome">
+
+                        <div>
+                            <span className="welcome-tag">
+                                PROJETO DE LEI Nº {projeto.indice + 1}
+                            </span>
+
+                            <h2>{projeto.titulo}</h2>
+
+                            <p>Autor: {projeto.autor}</p>
+
+                            <span className="detalhes-status">
+                                {getProjetoStatus(projeto)}
+                            </span>
+                        </div>
+
+                        <div className="welcome-symbol">
+                            ⚖️
+                        </div>
+
+                    </section>
+
+                    <section className="detalhes-card">
+
+                        <h2>Ementa</h2>
+                        <p>{projeto.ementa}</p>
+
+                        <hr />
+
+                        <h2>Justificativa</h2>
+                        <p>{projeto.justificativa}</p>
+
+                    </section>
+
+                    <section className="detalhes-card">
+
+                        <h2>Informações da votação</h2>
+
+                        <div className="detalhes-votos">
+
+                            <div className="detalhes-voto favoravel">
+                                <strong>{projeto.votosFavoraveis}</strong>
+                                <span>Favoráveis</span>
+                            </div>
+
+                            <div className="detalhes-voto contrario">
+                                <strong>{projeto.votosContrarios}</strong>
+                                <span>Contrários</span>
+                            </div>
+
+                            <div className="detalhes-voto pendente">
+                                <strong>
+                                    {projeto.totalDeputados
+                                        - projeto.votosFavoraveis
+                                        - projeto.votosContrarios}
+                                </strong>
+                                <span>Pendentes</span>
+                            </div>
+
+                        </div>
+
+                        <div className="detalhes-barra-votos">
+
+                            <div
+                                className="barra-favoravel"
+                                style={{
+                                    width: `${projeto.votosFavoraveis / projeto.totalDeputados * 100}%`
+                                }}
+                            />
+
+                            <div
+                                className="barra-contrario"
+                                style={{
+                                    width: `${projeto.votosContrarios / projeto.totalDeputados * 100}%`
+                                }}
+                            />
+
+                        </div>
+
+                        <div className="detalhes-votacao-info">
+
+                            <p>
+                                <strong>Quórum mínimo:</strong>{" "}
+                                {projeto.quorumMinimo} deputados
+                            </p>
+
+                            <p>
+                                <strong>Total de deputados:</strong>{" "}
+                                {projeto.totalDeputados}
+                            </p>
+
+                            <p>
+                                <strong>Prazo:</strong>{" "}
+                                {new Date(projeto.prazo * 1000)
+                                    .toLocaleString("pt-BR")}
+                            </p>
+
+                        </div>
+
+                    </section>
+
+                    {podeVotar && (
+
+                        <section className="detalhes-card">
+
+                            <h2>Registrar meu voto</h2>
+
+                            <p>
+                                Manifeste sua decisão sobre este Projeto de Lei.
+                                Após o registro na blockchain, seu voto não
+                                poderá ser alterado.
+                            </p>
+
+                            <div className="detalhes-acoes-voto">
+
+                                <button
+                                    className="botao-voto favoravel"
+                                    onClick={() => handleVoto(true)}
+                                    disabled={votando}
+                                >
+                                     Votar a favor
+                                </button>
+
+                                <button
+                                    className="botao-voto contrario"
+                                    onClick={() => handleVoto(false)}
+                                    disabled={votando}
+                                >
+                                     Votar contra
+                                </button>
+
+                            </div>
+
+                            {votando && (
+                                <p className="detalhes-voto-processando">
+                                    Aguardando confirmação da transação...
+                                </p>
+                            )}
+
+                        </section>
+
+                    )}
+
+                    {podeFinalizarVotacao && (
+
+                        <section className="detalhes-card">
+
+                            <h2>Encerramento da votação</h2>
+
+                            <p>
+                                O prazo de votação foi encerrado.
+                                Finalize a votação para consolidar o
+                                resultado na blockchain.
+                            </p>
+
+                            <button
+                                className="botao-finalizar"
+                                onClick={handleFinalizarVotacao}
+                                disabled={finalizando}
+                            >
+                                {finalizando
+                                    ? "Finalizando votação..."
+                                    : "Finalizar votação"}
+                            </button>
+
+                        </section>
+
+                    )}
+
+                    <section className="detalhes-card">
+
+                        <h2>Votação nominal</h2>
+
+                        <p>
+                            Acompanhe o voto individual de cada deputado.
+                        </p>
+
+                        <div className="detalhes-tabela-container">
+
+                            <table className="detalhes-tabela">
+
+                                <thead>
+                                    <tr>
+                                        <th>Deputado</th>
+                                        <th>Endereço</th>
+                                        <th>Voto</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody>
+
+                                    {projeto.votos.map(deputado => (
+
+                                        <tr key={deputado.endereco}>
+
+                                            <td>{deputado.nome}</td>
+
+                                            <td title={deputado.endereco}>
+                                                {deputado.endereco.slice(0, 6)}
+                                                ...
+                                                {deputado.endereco.slice(-4)}
+                                            </td>
+
+                                            <td>
+                                                <span
+                                                    className={`detalhes-voto-status voto-${deputado.voto}`}
+                                                >
+                                                    {getVotoStatus(deputado.voto)}
+                                                </span>
+                                            </td>
+
+                                        </tr>
+
+                                    ))}
+
+                                </tbody>
+
+                            </table>
+
+                        </div>
+
+                    </section>
+
+                    <section className="detalhes-card">
+
+                        <h2>Registro na blockchain</h2>
+
+                        <p>
+                            Informações que identificam o projeto
+                            e o documento registrado na blockchain.
+                        </p>
+
+                        <div className="detalhes-registro">
+
+                            <strong>Endereço do contrato</strong>
+
+                            <code>{projeto.endereco}</code>
+
+                        </div>
+
+                        <div className="detalhes-registro">
+
+                            <strong>Hash SHA-256 do documento</strong>
+
+                            <code>{projeto.hash}</code>
+
+                        </div>
+
+                    </section>
+
+                </div>
+
+                <footer className="footer">
+                    <span>LeiChain © 2026</span>
+                    <span>
+                        Transparência • Participação • Tecnologia
+                    </span>
+                </footer>
+
+            </main>
+
+        </div>
+    );
+}
+
+export default DetalhesProjeto;

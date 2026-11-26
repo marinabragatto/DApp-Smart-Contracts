@@ -2,7 +2,7 @@ import { ethers } from "ethers";
 import React, { useState } from "react";
 
 const HARDHAT_NETWORK_ID = "31337" // AQUI SERÁ PRECISO MUDAR DEPOIS, POIS ESSA EH A REDE LOCAL DE TESTE (DEPOIS SERÁ SEPOLIA)
-const SEPHOLIA_NETWORK_ID = "31337" // AQUI SERÁ PRECISO MUDAR DEPOIS, POIS ESSA EH A REDE LOCAL DE TESTE (DEPOIS SERÁ SEPOLIA)
+const SEPOLIA_NETWORK_ID = "31337" // AQUI SERÁ PRECISO MUDAR DEPOIS, POIS ESSA EH A REDE LOCAL DE TESTE (DEPOIS SERÁ SEPOLIA)
 
 import ContractData from "../assets/contract-address.json"
 import ProjetoLeiFactory from "../assets/contract-address.json"

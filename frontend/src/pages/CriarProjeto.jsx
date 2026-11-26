@@ -18,25 +18,55 @@ import { ethers } from "ethers";
 
 function CriarProjeto(){
 
+
     const [titulo, setTitulo] = useState("");
     const [ementa, setEmenta] = useState("");
-    const [hashProjeto, setHashProjeto] = useState("");
+    const [arquivo, setArquivo] = useState(null);
     const [justificativa, setJustificativa] = useState("");
 
     const {factory, nomeDept, account} = useContext(WalletContext);
+    const navigate = useNavigate();
 
     async function handleSubmit(e){
         e.preventDefault(); 
+
+        console.log("Botão clicado!");
         try{
 
-            const placeholder_hash_arquivo = ethers.sha256(
-                ethers.toUtf8Bytes("some data")
+            console.log("Conta do contexto:", account);
+
+            console.log("Conta da MetaMask:",
+                await window.ethereum.request({
+                    method: "eth_accounts"
+                })
             );
-            console.log(nomeDept, titulo, ementa, justificativa, hashProjeto);
-            const saida = await registrarProjetoLei(factory, nomeDept, titulo, ementa, justificativa, placeholder_hash_arquivo);
-            console.error("Projeto Registrado com Sucesso:", error);
-        } catch(error){
+
+            console.log("Conta do signer:",
+                await factory.runner.getAddress()
+            );
+
+            console.log("Nome do deputado:", nomeDept);
+            if(!arquivo){
+                throw new Error("Selecione um arquivo do tipo PDF");
+            }
+
+            // Lê todo o conteúdo binário do arquivo PDF
+            const buffer = await arquivo.arrayBuffer();
+            // Cria uma representação do conteúdo do arquivo como uma sequência de bytes
+            const bytes = new Uint8Array(buffer);
+            // Cada elemento dessa sequência pode assumir valores de 0 a 255
+            const hashProjeto = ethers.sha256(bytes);
+
+            console.log("Hash do PDF:", hashProjeto);
+            
+            await registrarProjetoLei(factory, nomeDept, titulo, ementa, justificativa, hashProjeto);
+
+            console.log("Projeto de Lei registrado com sucesso");
+            alert("Projeto de Lei registrado com sucesso!");
+        } 
+        catch(error){
             console.error("Erro ao registrar projeto:", error);
+            alert("Erro ao registrar o Projeto de Lei.");
         }
     } 
    
@@ -98,24 +128,27 @@ function CriarProjeto(){
                     >
 
                         <div className="form-group">
-                            <label htmlFor="autor">Autor</label>
+                            <label htmlFor="autor">
+                                Autor do projeto
+                            </label>
+
                             <input
                                 id="autor"
                                 type="text"
-                                value={nomeDept}
-                                disabled
+                                value={nomeDept || ""}
+                                readOnly
                             />
-                            <span className="field-description">
-                                Deputado responsável pela proposta.
-                            </span>
                         </div>
 
                         <div className="form-group">
-                            <label htmlFor="titulo">Título do projeto</label>
+                            <label htmlFor="titulo">
+                                Título do projeto
+                            </label>
+
                             <input
                                 id="titulo"
                                 type="text"
-                                placeholder="Ex.: Projeto de Lei nº ..."
+                                placeholder="Informe o título do projeto de lei"
                                 value={titulo}
                                 onChange={(e) => setTitulo(e.target.value)}
                                 required
@@ -123,48 +156,56 @@ function CriarProjeto(){
                         </div>
 
                         <div className="form-group">
-                            <label htmlFor="ementa">Ementa</label>
+                            <label htmlFor="ementa">
+                                Ementa
+                            </label>
+
                             <textarea
                                 id="ementa"
-                                placeholder="Descreva resumidamente o objetivo do projeto..."
+                                placeholder="Apresente um resumo da proposta legislativa"
                                 value={ementa}
                                 onChange={(e) => setEmenta(e.target.value)}
-                                rows={3}
+                                rows={4}
                                 required
                             />
                         </div>
 
                         <div className="form-group">
-                            <label htmlFor="justificativa">Justificativa</label>
+                            <label htmlFor="justificativa">
+                                Justificativa
+                            </label>
+
                             <textarea
                                 id="justificativa"
-                                placeholder="Apresente os motivos e fundamentos da proposta..."
+                                placeholder="Descreva as razões e a importância da proposta"
                                 value={justificativa}
                                 onChange={(e) => setJustificativa(e.target.value)}
-                                rows={6}
+                                rows={5}
                                 required
                             />
                         </div>
 
                         <div className="form-group">
-                            <label htmlFor="hashProjeto">
-                                Hash do projeto (bytes32)
+                            <label htmlFor="arquivo">
+                                Documento do Projeto de Lei
                             </label>
+
                             <input
-                                id="hashProjeto"
-                                type="text"
-                                placeholder="0x..."
-                                value={hashProjeto}
-                                onChange={(e) => setHashProjeto(e.target.value)}
+                                id="arquivo"
+                                type="file"
+                                accept=".pdf,application/pdf"
+                                onChange={(e) => setArquivo(e.target.files[0] || null)}
                                 required
                             />
+
                             <span className="field-description">
-                                Informe um hash hexadecimal de 32 bytes,
-                                começando com 0x.
+                                Selecione o documento do projeto em formato PDF.
+                                Seu hash será calculado automaticamente.
                             </span>
                         </div>
 
                         <div className="form-actions">
+
                             <button
                                 type="button"
                                 className="cancel-button"
@@ -179,6 +220,7 @@ function CriarProjeto(){
                             >
                                 Criar projeto <span>→</span>
                             </button>
+
                         </div>
 
                     </form>

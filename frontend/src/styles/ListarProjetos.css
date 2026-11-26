@@ -144,3 +144,43 @@
         width: 100%;
     }
 }
+
+.project-status {
+    display: inline-block;
+    margin: 10px 0;
+    padding: 5px 10px;
+    background: #eff4ff;
+    color: #244b91;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.project-votes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 12px 0;
+}
+
+.project-votes span {
+    padding: 6px 10px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.vote-favorable {
+    background: #e8f5e9;
+    color: #2e7d32;
+}
+
+.vote-against {
+    background: #ffebee;
+    color: #c62828;
+}
+
+.vote-pending {
+    background: #f1f5f9;
+    color: #64748b;
+}

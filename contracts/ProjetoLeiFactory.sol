@@ -15,6 +15,8 @@ contract ProjetoLeiFactory {
     // mapping com os nomes dos deputados
     mapping(address => string) public nomesDeputados;
 
+    address[] public deputadosCadastrados;
+
     uint public totalDeputados;
 
     // eventos que ajudam 'off-chain applications' a entender oq acontece no contrato
@@ -47,6 +49,8 @@ contract ProjetoLeiFactory {
 
         enderecosDeputados[_nome] = _endereco;
         nomesDeputados[_endereco] = _nome;
+
+        deputadosCadastrados.push(_endereco);
     }
 
     function criaProjetoLei(string memory _autor, string memory _titulo, string memory _ementa, string memory _justificativa, bytes32 _hash_projeto) public acessoRestrito {
@@ -67,11 +71,19 @@ contract ProjetoLeiFactory {
         }
     }
 
-    // qualquer usuário pode chemar essa função para finalizar o PL
+    // qualquer usuário pode chamar essa função para finalizar o PL
     // primeiro ela verifica ou se o prazo do PL acabou ou se todos os deputados votaram
     // caso o prazo tenha acabado e nem todos tenham votados, verifica-se se houve o quorum minimo
     function finalizaProjetoLei(uint256 _indicePL) public{
         ProjetoLei(address(PL[_indicePL])).finalizaVotacao();
+    }
+
+    function getProjetosLei() public view returns (ProjetoLei[] memory){
+        return PL;
+    }
+
+    function getDeputados() public view returns (address[] memory){
+        return deputadosCadastrados;
     }
 
 
