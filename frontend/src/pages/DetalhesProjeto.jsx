@@ -3,7 +3,7 @@ import { useContext, useEffect, useState } from "react";
 import { WalletContext } from "../context/WalletContext";
 import { getProjetoLei, votarProjetoLei, finalizarProjetoLei, getContratoPL } from "../contracts/contracts";
 import Navbar from "../components/Navbar";
-
+import { recuperarDocumento } from "../services/documentos";
 import "../styles/DetalhesProjeto.css";
 
 function DetalhesProjeto() {
@@ -12,6 +12,11 @@ function DetalhesProjeto() {
 
     const { factory, nomeDept, account, isDept } = useContext(WalletContext);
     const navigate = useNavigate();
+
+    // estados referentes a recuperacao do pdf
+    const [verificandoDoc, setVerificandoDoc] = useState(false);
+    const [integridade, setIntegridade] = useState(null);
+    const [erroDoc, setErroDoc] = useState("");
 
     const [projeto, setProjeto] = useState(null);
     const [loading, setLoading] = useState(true);
@@ -142,9 +147,9 @@ function DetalhesProjeto() {
     // Uma votação só pode ser finalizada por uma pessoa com carteira conectada, se o contrato está com o status == 0 (em votação) e se o prazo terminou
     const podeFinalizarVotacao = Boolean(account) && projeto.status === 0 && horario >= projeto.prazo * 1000;
 
-    console.log("Deputado atual:", deputadoAtual);
-    console.log("Pode votar:", podeVotar);
-    console.log("Pode finalizar:", podeFinalizarVotacao);
+    // console.log("Deputado atual:", deputadoAtual);
+    // console.log("Pode votar:", podeVotar);
+    // console.log("Pode finalizar:", podeFinalizarVotacao);
 
     function getProjetoStatus(projeto) {
         switch (projeto.status) {
@@ -237,6 +242,85 @@ function DetalhesProjeto() {
         }
         finally{
             setFinalizando(false);
+        }
+    }
+
+    async function handleBaixaPDF(){
+        console.log("Clicando no botaoooo");
+        if(verificandoDoc) return;
+
+        try{
+            setVerificandoDoc(true);
+            setIntegridade(null);
+            setErroDoc("");
+
+            const doc = await recuperarDocumento(projeto.hash);
+            // se voltou da funcao eh pq esta integro
+            setIntegridade(true);
+
+            // cria uma URL temporária no navegador que aponta para o conteúdo do Blob
+            const url = URL.createObjectURL(doc);
+            const link = document.createElement("a");
+
+            link.href = url;
+            link.download = `Projeto_de_Lei_${projeto.indice + 1}.pdf`;
+
+            document.body.appendChild(link);
+
+            link.click();
+            link.remove();
+
+            // libera esse recurso da memória (erl temporaria)
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+        }
+        catch(error){
+            console.error(error);
+            setIntegridade(false);
+            setErroDoc(error.message);
+        }
+        finally{
+            setVerificandoDoc(false);
+        }
+    }
+
+    async function handleVerPDF(){
+        if(verificandoDoc) return;
+
+        const aba = window.open("", "_blank");
+        if (!aba) {
+            setErroDocumento("Permita a abertura de novas abas");
+            setIntegridade(false);
+            return;
+        }
+
+        try {
+            aba.opener = null;
+
+            setVerificandoDoc(true);
+            setIntegridade(null);
+            setErroDoc("");
+
+            const documento = await recuperarDocumento(projeto.hash);
+            setIntegridade(true);
+
+            const url = URL.createObjectURL(documento);
+
+            aba.location.href = url;
+
+            setTimeout(() => URL.revokeObjectURL(url), 60000);
+
+        } 
+        catch (error) {
+            console.error(error);
+
+            aba.close();
+
+            setIntegridade(false);
+            setErroDoc(error.message);
+
+        } 
+        finally {
+            setVerificandoDoc(false);
         }
     }
 
@@ -511,6 +595,65 @@ function DetalhesProjeto() {
                                 </tbody>
 
                             </table>
+
+                        </div>
+
+                    </section>
+
+                    <section className="detalhes-card">
+
+                        <h2>Documento do projeto de lei</h2>
+
+                        <p>
+                            Consulte o documento original registrado pelo autor
+                            e verifique sua integridade através da blockchain.
+                        </p>
+
+                        <div className="detalhes-documento">
+
+                            <span className="documento-icone">📄</span>
+
+                            <div className="documento-info">
+
+                                <strong>
+                                    Projeto de Lei nº {projeto.indice + 1}.pdf
+                                </strong>
+
+                                {integridade === null && (
+                                    <span>Documento ainda não verificado</span>
+                                )}
+
+                                {integridade === true && (
+                                    <span className="documento-verificado">
+                                        ✓ Integridade verificada
+                                    </span>
+                                )}
+
+                                {integridade === false && (
+                                    <span className="documento-erro">
+                                        {erroDoc}
+                                    </span>
+                                )}
+
+                            </div>
+
+                            <button
+                                className="botao-visualizar-documento"
+                                onClick={handleVerPDF}
+                                disabled={verificandoDoc}
+                            >
+                                Visualizar PDF
+                            </button>
+                            
+                            <button
+                                className="botao-documento"
+                                onClick={handleBaixaPDF}
+                                disabled={verificandoDoc}
+                            >
+                                {verificandoDoc
+                                    ? "Verificando..."
+                                    : "Verificar e baixar PDF"}
+                            </button>
 
                         </div>
 

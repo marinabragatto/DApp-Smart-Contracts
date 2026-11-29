@@ -42,7 +42,7 @@ function Navbar({ nomeDept, active }) {
                             <span>＋</span> Criar projeto
                         </button>
 
-                        <button className="menu-item">
+                        <button className="menu-item" onClick={() => navigate("/listar-projetos")}>
                             <span>✓</span> Votações
                         </button>
                     </>

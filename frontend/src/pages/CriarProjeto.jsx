@@ -15,9 +15,9 @@ import Navbar from "../components/Navbar";
 import '../styles/CriarProjeto.css';
 import { registrarProjetoLei } from "../contracts/contracts";
 import { ethers } from "ethers";
+import { armazenarDocumento } from "../services/documentos";
 
 function CriarProjeto(){
-
 
     const [titulo, setTitulo] = useState("");
     const [ementa, setEmenta] = useState("");
@@ -56,13 +56,19 @@ function CriarProjeto(){
             const bytes = new Uint8Array(buffer);
             // Cada elemento dessa sequência pode assumir valores de 0 a 255
             const hashProjeto = ethers.sha256(bytes);
+            // armazena o documento no banco de dados
+            const documento = await armazenarDocumento(arquivo);
+            if (documento.hash !== hashProjeto) {
+                throw new Error("Os hashes do documento não correspondem");
+            }
 
             console.log("Hash do PDF:", hashProjeto);
             
             await registrarProjetoLei(factory, nomeDept, titulo, ementa, justificativa, hashProjeto);
 
-            console.log("Projeto de Lei registrado com sucesso");
             alert("Projeto de Lei registrado com sucesso!");
+            
+            navigate("/listar-projetos");
         } 
         catch(error){
             console.error("Erro ao registrar projeto:", error);
