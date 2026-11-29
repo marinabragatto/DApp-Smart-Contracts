@@ -32,10 +32,10 @@ npx hardhat run ignition/modules/ProjetoLeiFactory.cjs --network localhost
 
 ```sh
 cd frontend
-npm start
+npm run dev
 ```
 
-Abra [http://localhost:3000](http://localhost:3000).
+Abra [http://localhost:5173](http://localhost:5173).
 
 
 
