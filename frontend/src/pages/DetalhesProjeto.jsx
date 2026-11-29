@@ -17,6 +17,7 @@ function DetalhesProjeto() {
     const [loading, setLoading] = useState(true);
     // indica se existe uma transação de votação em andamento
     const [votando, setVotando] = useState(false);
+    const [horario, setHorario] = useState(Date.now());
     // Esse estado permitirá desabilitar o botão enquanto aguardamos a confirmação da transação
     const [finalizando, setFinalizando] = useState(false);
     const [erro, setErro] = useState("");
@@ -117,6 +118,15 @@ function DetalhesProjeto() {
         
     }, [factory, endereco]);
 
+    useEffect(() => {
+        const intervalo = setInterval(() => {
+            setHorario(Date.now());
+        }, 1000);
+
+        return () => {clearInterval(intervalo);};
+    }, []);
+
+
     if(erro){
         return <p>{erro}</p>;
     }
@@ -128,9 +138,9 @@ function DetalhesProjeto() {
     // O find() procura, no array de votos, o deputado cujo endereço corresponde à carteira atualmente conectada
     const deputadoAtual = projeto.votos.find(deputado => deputado.endereco.toLowerCase() === account?.toLowerCase());
     // Uma pessoa só pode votar se for um deputado cadsatrado, ainda não votou, o PL está em votação e dentro do prazo
-    const podeVotar = isDept && deputadoAtual?.voto === 0 && projeto.status === 0 && Date.now() < projeto.prazo * 1000;
+    const podeVotar = isDept && deputadoAtual?.voto === 0 && projeto.status === 0 && horario < projeto.prazo * 1000;
     // Uma votação só pode ser finalizada por uma pessoa com carteira conectada, se o contrato está com o status == 0 (em votação) e se o prazo terminou
-    const podeFinalizarVotacao = Boolean(account) && projeto.status === 0 && Date.now() >= projeto.prazo * 1000;
+    const podeFinalizarVotacao = Boolean(account) && projeto.status === 0 && horario >= projeto.prazo * 1000;
 
     console.log("Deputado atual:", deputadoAtual);
     console.log("Pode votar:", podeVotar);
@@ -139,7 +149,7 @@ function DetalhesProjeto() {
     function getProjetoStatus(projeto) {
         switch (projeto.status) {
             case 0:
-                if (Date.now() >= projeto.prazo * 1000) {
+                if (horario >= projeto.prazo * 1000) {
                     return "Aguardando finalização";
                 }
                 return "Em votação";
@@ -152,6 +162,21 @@ function DetalhesProjeto() {
             default:
                 return "Status desconhecido";
         }
+    }
+
+    function getTempo(projeto){
+        const dif = (projeto.prazo * 1000) - horario;
+
+        if(dif <= 0){
+            return "00:00:00";
+        }
+
+        const segundosTotais = Math.ceil(dif/1000);
+        const horas = Math.floor(segundosTotais/3600);
+        const minutos = Math.floor((segundosTotais % 3600) / 60);
+        const segundos = segundosTotais % 60;
+
+        return `${String(horas).padStart(2, "0")}:${String(minutos).padStart(2, "0")}:${String(segundos).padStart(2, "0")}`;
     }
 
     function getVotoStatus(voto) {
@@ -228,7 +253,7 @@ function DetalhesProjeto() {
 
                 <header className="topbar">
                     <div>
-                        <span className="breadcrumb">
+                      <span className="breadcrumb">
                             LeiChain / Projetos de lei / Detalhes
                         </span>
 
@@ -341,6 +366,13 @@ function DetalhesProjeto() {
                         </div>
 
                         <div className="detalhes-votacao-info">
+                            
+                            {projeto.status === 0 && (
+                                <p className="detalhes-temporizador">
+                                    <strong>Tempo restante:</strong>{" "}
+                                    <span>{getTempo(projeto)}</span>
+                                </p>
+                            )}
 
                             <p>
                                 <strong>Quórum mínimo:</strong>{" "}

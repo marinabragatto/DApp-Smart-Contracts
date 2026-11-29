@@ -20,6 +20,7 @@ function ListarProjetos() {
     const [projetos, setProjetos] = useState([]);
     const [loading, setLoading] = useState(true);
     const [erro, setErro] = useState("");
+    const [horario, setHorario] = useState(Date.now());
 
     // O useEffect permite executar ações externas à renderização, como acessar a blockchain ou registrar listeners de eventos
     useEffect(() => {
@@ -60,6 +61,7 @@ function ListarProjetos() {
             }
 
         }
+
 
         async function handleNovoPl(enderecoContrato, tituloPL){
             if(!ativo) return;
@@ -163,10 +165,18 @@ function ListarProjetos() {
 
     }, [factory]);
 
+    useEffect(() => {
+        const intervalo = setInterval(() => {
+            setHorario(Date.now());
+        }, 1000);
+
+        return () => {clearInterval(intervalo);};
+    }, []);
+    
     function getProjetoStatus(projeto){
         switch(projeto.status){
             case 0:
-                if(Date.now() >= projeto.prazo * 1000){
+                if(horario >= projeto.prazo * 1000){
                     return "Aguardando finalização";
                 }
                 return "Em votação";

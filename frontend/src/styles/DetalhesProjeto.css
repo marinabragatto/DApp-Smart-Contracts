@@ -349,3 +349,10 @@
     opacity: 0.5;
     cursor: not-allowed;
 }
+
+.detalhes-temporizador span {
+    font-size: 22px;
+    font-weight: 700;
+    color: #244b91;
+    font-variant-numeric: tabular-nums;
+}
