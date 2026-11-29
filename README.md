@@ -61,7 +61,7 @@ As seguntes dependências foram instaladas:
 * multer: Responsável por receber os arquivos PDF.
 * better-sqlite3: Responsável por manipular o banco SQLite.
 
-Abra [http://localhost:5173](http://localhost:5173).
+## Abra [http://localhost:5173](http://localhost:5173).
 
 
 ## Pendências 
@@ -73,7 +73,9 @@ Como testar:
 * Na primeira aba vai pra parte de PL's 
 * Na segunda cria um novo PL
 * Resultado: o pl deve aparecer na primeira sem necessidade de atualizar a página
-* Testar também os eventos de finalizar o projeto e novo voto (tanto nas abas de Porjetos de lei como nos detalhes de um projeto - consultar projeto -) 
+* Testar também os eventos de finalizar o projeto e novo voto (tanto nas abas de Porjetos de lei como nos detalhes de um projeto - consultar projeto -)
+* Link do drive com dos PL's para teste: [https://drive.google.com/drive/folders/1eC0ijGmDPOkYrxhVUDatUf3W68j47xXy?usp=sharing]
+
 ### 2. Finalização do frontend 
 * tem umas rotas que não levam a lugar nenhum - tirar ou arrumar -
 * tirar ou implementar a parte de meus pl's (teria que filtrar os pls)
