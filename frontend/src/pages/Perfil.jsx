@@ -14,6 +14,9 @@ function Perfil(){
         navigate("/perfil/criar-projeto");
     }
 
+    async function handleListarProjetos(){
+        navigate("/listar-projetos");
+    }
 
     if(!account){
         return (
@@ -23,6 +26,7 @@ function Perfil(){
             </div>
         );
     }
+
 
     return (
         <div className="dashboard">
@@ -106,7 +110,7 @@ function Perfil(){
                                         Consulte propostas em andamento e
                                         registre seu voto.
                                     </p>
-                                    <button className="secondary-button">
+                                    <button className="secondary-button" onClick={handleListarProjetos}>
                                         Ver votações <span>→</span>
                                     </button>
                                 </div>
@@ -132,7 +136,7 @@ function Perfil(){
                                         Consulte os projetos cadastrados
                                         na plataforma.
                                     </p>
-                                    <button className="primary-button">
+                                    <button className="primary-button" onClick={handleListarProjetos}>
                                         Explorar projetos <span>→</span>
                                     </button>
                                 </div>
@@ -144,7 +148,7 @@ function Perfil(){
                                         Veja os resultados e o andamento
                                         das votações legislativas.
                                     </p>
-                                    <button className="secondary-button">
+                                    <button className="secondary-button" onClick={handleListarProjetos}>
                                         Ver votações <span>→</span>
                                     </button>
                                 </div>
@@ -154,7 +158,7 @@ function Perfil(){
                     </div>
                 </section>
 
-                <section className="section projects-section">
+                {/* <section className="section projects-section">
                     <div className="section-heading">
                         <div>
                             <h2>Projetos de lei recentes</h2>
@@ -174,7 +178,7 @@ function Perfil(){
                             eles aparecerão aqui.
                         </p>
                     </div>
-                </section>
+                </section> */}
 
                 <footer className="footer">
                     <span>LeiChain © 2026</span>

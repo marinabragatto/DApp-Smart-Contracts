@@ -43,7 +43,7 @@ contract ProjetoLei {
 
 
     // mapping com os votos dos deputados para um determinado PL
-    mapping(address => TipoVoto) votos;
+    mapping(address => TipoVoto) public votos;
 
     // endereço de deputados que votaram
     address[] public deputados;

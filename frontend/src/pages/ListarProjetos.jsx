@@ -2,12 +2,13 @@
 import { useContext, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
+// Importa o contexto que contém as informações compartilhadas sobre a carteira e a conexão com a blockchain.
 import { WalletContext } from "../context/WalletContext";
 import Navbar from "../components/Navbar";
 
 import "../styles/ListarProjetos.css";
 
-import { getTodosProjetosLei } from "../contracts/contracts";
+import { getTodosProjetosLei, getContratoPL } from "../contracts/contracts";
 
 function ListarProjetos() {
 
@@ -15,24 +16,185 @@ function ListarProjetos() {
 
     const navigate = useNavigate();
 
+    // O useState() permite armazenar informações que podem mudar ao longo da execução do componente
     const [projetos, setProjetos] = useState([]);
     const [loading, setLoading] = useState(true);
     const [erro, setErro] = useState("");
+    const [horario, setHorario] = useState(Date.now());
 
+    // O useEffect permite executar ações externas à renderização, como acessar a blockchain ou registrar listeners de eventos
     useEffect(() => {
 
+        if(!factory) return;
+
+        let ativo = true;
+        // armazena contratos que tem listeners para evitar que o mesmo contrato seja monitorado varias vezes 
+        const contratosEscutados = new Map();
+
         async function carregarProjetos() {
-            const retorno = await getTodosProjetosLei(factory);
-            
+            try{
+                const retorno = await getTodosProjetosLei(factory);
+
+                if(!ativo) return;
+
+                // Registra os listeners dos contratos filhos
+                for (const projeto of retorno) {
+                    await escutarContrato(projeto.endereco);
+                }
+
+                if (ativo) {
+                    console.log("Projetos encontrados:", retorno);
+                    setProjetos(retorno);
+                    setErro("");
+                }                
+            }
+            catch(error){
+                console.error(error);
+                if(ativo){
+                    setErro("Erro ao carregar os projetos de lei");
+                }
+            }
+            finally{
+                if(ativo){
+                    setLoading(false);
+                }
+            }
+
         }
 
-        carregarProjetos();
 
-        // return () => {
-        //     ativo = false;
-        // };
+        async function handleNovoPl(enderecoContrato, tituloPL){
+            if(!ativo) return;
+
+            console.log("Evento NovoPL recebido!");
+            console.log("Endereço do contrato:", enderecoContrato);
+            console.log("Título do projeto:", tituloPL);
+            
+            await carregarProjetos();
+        }
+
+        async function handleNovoVoto(enderecoContrato, enderecoDeputado, nomeDeputado){
+            if(!ativo) return;
+
+            console.log("Evento NovoVoto recebido!");
+            console.log("Endereço do contrato:", enderecoContrato);
+            console.log("Endereço do deputado:", enderecoDeputado);
+            console.log("Nome do deputado:", nomeDeputado);
+        
+            await carregarProjetos();
+        }
+
+        async function handleEstadoPL(enderecoContrato, status){
+            if(!ativo) return;
+
+            console.log("Evento EstadoPL recebido!");
+            console.log("Contrato:", enderecoContrato);
+            console.log("Novo status:", Number(status));
+            
+            await carregarProjetos();
+        }
+
+        async function escutarContrato(endereco){
+            if(!ativo) return;
+
+            const chave = endereco.toLowerCase();
+            // se o atual contrato ja tem listeners, retorna
+            if(contratosEscutados.has(chave)) return;
+
+            const contratoPL = getContratoPL(factory, endereco);
+            // coloca o contrato atual no map de contratos ja escutados
+            contratosEscutados.set(chave, contratoPL);
+
+            try{
+                await contratoPL.on("EstadoPL", handleEstadoPL);
+
+                if (!ativo) {
+                    await contratoPL.off("EstadoPL", handleEstadoPL);
+                    contratosEscutados.delete(chave);
+                    return;
+                }
+                console.log("Monitorando EstadoPL:", endereco);
+            }
+            catch(error){
+                contratosEscutados.delete(chave);
+                console.error("Erro ao monitorar contrato:", error);
+            }
+        }
+
+        async function inicializar(){
+            try{
+                // registra o listener para um dado evento
+                await factory.on("NovoPL", handleNovoPl);
+            
+                if(!ativo) return;
+                console.log("Listener NovoPL registrado.");
+            
+                await factory.on("NovoVoto", handleNovoVoto);
+                
+                if(!ativo) return;
+                console.log("Listener NovoVoto registrado.");
+
+                await carregarProjetos();
+            }
+            catch(error){
+                console.error("Erro na inicialização:", error);
+            }
+
+        }
+
+        const inicializacao = inicializar();
+
+        return () => {
+            ativo = false;
+
+            inicializacao.then(async () => {
+                // função de limpeza de listeners
+                await factory.off("NovoPL", handleNovoPl); // remove essa função da lista de listeners
+                await factory.off("NovoVoto", handleNovoVoto);
+                
+                for(const contratoPL of contratosEscutados.values()){
+                    await contratoPL.off("EstadoPL", handleEstadoPL);
+                }
+                contratosEscutados.clear();
+                
+                console.log("Listeners removidos.");
+            }).catch(error => {
+                console.error("Erro ao remover listeners:", error);               
+            });
+        };
 
     }, [factory]);
+
+    useEffect(() => {
+        const intervalo = setInterval(() => {
+            setHorario(Date.now());
+        }, 1000);
+
+        return () => {clearInterval(intervalo);};
+    }, []);
+    
+    function getProjetoStatus(projeto){
+        switch(projeto.status){
+            case 0:
+                if(horario >= projeto.prazo * 1000){
+                    return "Aguardando finalização";
+                }
+                return "Em votação";
+            
+            case 1:
+                return "Aprovado";
+
+            case 2:
+                return "Reprovado";
+
+            case 3:
+                return "Sem quórum";
+
+            default:
+                return "Status desconhecido";
+        }
+    }
+
 
     return (
         <div className="dashboard">
@@ -123,7 +285,7 @@ function ListarProjetos() {
 
                         <div className="projects-list">
 
-                            {projetos.map((projeto, index) => (
+                            {projetos.map((projeto) => (
 
                                 <article
                                     className="project-card"
@@ -137,10 +299,49 @@ function ListarProjetos() {
                                     <div className="project-info">
 
                                         <span className="project-number">
-                                            PROJETO #{projetos.length - index}
+                                            PROJETO #{projeto.indice + 1}
                                         </span>
 
                                         <h3>{projeto.titulo}</h3>
+
+                                        <p>
+                                            Autor: {projeto.autor}
+                                        </p>
+
+                                        <p>
+                                            {projeto.ementa}
+                                        </p>
+
+                                        <span className="project-status">
+                                            {getProjetoStatus(projeto)}
+                                        </span>
+
+                                        <p>
+                                            Prazo: {
+                                                new Date(projeto.prazo * 1000)
+                                                    .toLocaleString("pt-BR")
+                                            }
+                                        </p>
+
+                                        <div className="project-votes">
+
+                                            <span className="vote-favorable">
+                                                Favoráveis: {projeto.votosFavoraveis}
+                                            </span>
+
+                                            <span className="vote-against">
+                                                Contrários: {projeto.votosContrarios}
+                                            </span>
+
+                                            <span className="vote-pending">
+                                                Pendentes: {
+                                                    projeto.totalDeputados
+                                                    - projeto.votosFavoraveis
+                                                    - projeto.votosContrarios
+                                                }
+                                            </span>
+
+                                        </div>
 
                                         <p>
                                             Contrato: {projeto.endereco}
@@ -151,9 +352,7 @@ function ListarProjetos() {
                                     <button
                                         className="project-action"
                                         onClick={() =>
-                                            navigate(
-                                                `/projeto/${projeto.endereco}`
-                                            )
+                                            navigate(`/projeto/${projeto.endereco}`)
                                         }
                                     >
                                         Consultar projeto →

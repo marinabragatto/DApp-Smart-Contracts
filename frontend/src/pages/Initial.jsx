@@ -3,7 +3,8 @@ import {
     connectWallet, 
     getCurrentNetwork, 
     getProvider, 
-    getSigner 
+    getSigner,
+    changeTestNetwork
 } from "../services/blockchain";
 import { useNavigate } from "react-router-dom";
 
@@ -13,13 +14,16 @@ import "../styles/Initial.css";
 
 function Initial(){
     const navigate = useNavigate();
-    var connecting = false;
+    const [connecting, setConnecting] = useState(false);
     const {SetAccount, SetProvider, SetSigner, SetIsDept, SetNomeDept, provider, SetFactory} = useContext(WalletContext);
     
 
     async function handleMetaMask() {
         try{
-            connecting = true;
+            setConnecting(true);
+
+            await changeTestNetwork(31337);
+
             const prov = getProvider();
             console.log("Provider:", prov);
             const acc = await connectWallet(prov);
@@ -32,7 +36,7 @@ function Initial(){
             SetAccount(acc);
             SetNomeDept(nomeDept);
             SetFactory(factory);
-            SetIsDept(nomeDept !== null);
+            SetIsDept(Boolean(nomeDept));
             navigate("/perfil");
 
         }

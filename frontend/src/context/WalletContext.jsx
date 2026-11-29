@@ -1,7 +1,8 @@
-import { useEffect, useState, createContext } from "react";
+import { useEffect, useState, createContext, useInsertionEffect } from "react";
 import { getFactory } from "../contracts/contracts";
 import { getDeputadoName } from "../contracts/contracts";
 import { getSigner } from "../services/blockchain";
+import { ethers } from "ethers";
 
 export const WalletContext = createContext(null);
 
@@ -23,6 +24,7 @@ function WalletProvider({children}){
                 SetSigner(null);
                 SetNomeDept(null);
                 SetIsDept(false);
+                SetFactory(null);
             }
             else{
                 SetAccount(accounts[0]);
@@ -33,13 +35,49 @@ function WalletProvider({children}){
                 SetSigner(sig); 
                 SetNomeDept(nomeDept);
                 SetFactory(factory);
-                SetIsDept(nomeDept !== null);
+                SetIsDept(Boolean(nomeDept));
             }
 
     }
 
+    useInsertionEffect(() => {
+        async function recuperarConecxao(){
+            if(!window.ethereum) return;
+
+            try{
+                 const accounts = await window.ethereum.request({ method: "eth_accounts"});
+
+                 if (accounts.length === 0) return;
+
+                 const prov = new ethers.BrowserProvider(window.ethereum);
+                 const sig = await prov.getSigner(accounts[0]);
+                 const factory = await getFactory(sig);
+                 const nomeDept = await getDeputadoName(factory, accounts[0]);
+
+                 SetProvider(prov);
+                 SetAccount(accounts[0]);
+                 SetSigner(sig); 
+                 SetNomeDept(nomeDept);
+                 SetFactory(factory);
+                 SetIsDept(Boolean(nomeDept));
+            }
+            catch(error){
+                console.error("Erro ao recuperar conexão:", error);
+            }
+        }
+
+        recuperarConecxao();
+        
+    }, []);
+
+
     useEffect(() =>{
-        window.ethereum.on("accountsChanged", handleAccountChange)
+        if(!window.ethereum || !provider) return;
+
+        window.ethereum.on("accountsChanged", handleAccountChange);
+        
+        // remove os listeners antigos
+        return () => { window.ethereum.removeListener("accountsChanged", handleAccountChange); };
     },[provider]);
 
     return (
