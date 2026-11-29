@@ -8,7 +8,7 @@ import Navbar from "../components/Navbar";
 
 import "../styles/ListarProjetos.css";
 
-import { getTodosProjetosLei } from "../contracts/contracts";
+import { getTodosProjetosLei, getContratoPL } from "../contracts/contracts";
 
 function ListarProjetos() {
 
@@ -21,29 +21,145 @@ function ListarProjetos() {
     const [loading, setLoading] = useState(true);
     const [erro, setErro] = useState("");
 
-    // O useEffect() permite executar ações externas à renderização, como consultar uma API, acessar a blockchain ou registrar listeners de eventos
+    // O useEffect permite executar ações externas à renderização, como acessar a blockchain ou registrar listeners de eventos
     useEffect(() => {
 
         if(!factory) return;
 
+        let ativo = true;
+        // armazena contratos que tem listeners para evitar que o mesmo contrato seja monitorado varias vezes 
+        const contratosEscutados = new Map();
+
         async function carregarProjetos() {
             try{
                 const retorno = await getTodosProjetosLei(factory);
-                console.log("Projetos encontrados:", retorno);
 
-                setProjetos(retorno);
+                if(!ativo) return;
+
+                // Registra os listeners dos contratos filhos
+                for (const projeto of retorno) {
+                    await escutarContrato(projeto.endereco);
+                }
+
+                if (ativo) {
+                    console.log("Projetos encontrados:", retorno);
+                    setProjetos(retorno);
+                    setErro("");
+                }                
             }
             catch(error){
                 console.error(error);
-                setErro("Erro ao carregar os projetos de lei");
+                if(ativo){
+                    setErro("Erro ao carregar os projetos de lei");
+                }
             }
             finally{
-                setLoading(false);
+                if(ativo){
+                    setLoading(false);
+                }
             }
 
         }
 
-        carregarProjetos();
+        async function handleNovoPl(enderecoContrato, tituloPL){
+            if(!ativo) return;
+
+            console.log("Evento NovoPL recebido!");
+            console.log("Endereço do contrato:", enderecoContrato);
+            console.log("Título do projeto:", tituloPL);
+            
+            await carregarProjetos();
+        }
+
+        async function handleNovoVoto(enderecoContrato, enderecoDeputado, nomeDeputado){
+            if(!ativo) return;
+
+            console.log("Evento NovoVoto recebido!");
+            console.log("Endereço do contrato:", enderecoContrato);
+            console.log("Endereço do deputado:", enderecoDeputado);
+            console.log("Nome do deputado:", nomeDeputado);
+        
+            await carregarProjetos();
+        }
+
+        async function handleEstadoPL(enderecoContrato, status){
+            if(!ativo) return;
+
+            console.log("Evento EstadoPL recebido!");
+            console.log("Contrato:", enderecoContrato);
+            console.log("Novo status:", Number(status));
+            
+            await carregarProjetos();
+        }
+
+        async function escutarContrato(endereco){
+            if(!ativo) return;
+
+            const chave = endereco.toLowerCase();
+            // se o atual contrato ja tem listeners, retorna
+            if(contratosEscutados.has(chave)) return;
+
+            const contratoPL = getContratoPL(factory, endereco);
+            // coloca o contrato atual no map de contratos ja escutados
+            contratosEscutados.set(chave, contratoPL);
+
+            try{
+                await contratoPL.on("EstadoPL", handleEstadoPL);
+
+                if (!ativo) {
+                    await contratoPL.off("EstadoPL", handleEstadoPL);
+                    contratosEscutados.delete(chave);
+                    return;
+                }
+                console.log("Monitorando EstadoPL:", endereco);
+            }
+            catch(error){
+                contratosEscutados.delete(chave);
+                console.error("Erro ao monitorar contrato:", error);
+            }
+        }
+
+        async function inicializar(){
+            try{
+                // registra o listener para um dado evento
+                await factory.on("NovoPL", handleNovoPl);
+            
+                if(!ativo) return;
+                console.log("Listener NovoPL registrado.");
+            
+                await factory.on("NovoVoto", handleNovoVoto);
+                
+                if(!ativo) return;
+                console.log("Listener NovoVoto registrado.");
+
+                await carregarProjetos();
+            }
+            catch(error){
+                console.error("Erro na inicialização:", error);
+            }
+
+        }
+
+        const inicializacao = inicializar();
+
+        return () => {
+            ativo = false;
+
+            inicializacao.then(async () => {
+                // função de limpeza de listeners
+                await factory.off("NovoPL", handleNovoPl); // remove essa função da lista de listeners
+                await factory.off("NovoVoto", handleNovoVoto);
+                
+                for(const contratoPL of contratosEscutados.values()){
+                    await contratoPL.off("EstadoPL", handleEstadoPL);
+                }
+                contratosEscutados.clear();
+                
+                console.log("Listeners removidos.");
+            }).catch(error => {
+                console.error("Erro ao remover listeners:", error);               
+            });
+        };
 
     }, [factory]);
 

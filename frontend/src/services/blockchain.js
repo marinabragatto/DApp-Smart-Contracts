@@ -18,7 +18,7 @@ export function getProvider(){
 }
 
 export async function changeTestNetwork(chainId) {
-    window.ethereum.request({
+    await window.ethereum.request({
         "method": "wallet_switchEthereumChain",
         "params": [{"chainId": ethers.toBeHex(chainId)}]
     })

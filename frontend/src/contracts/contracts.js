@@ -36,6 +36,10 @@ export async function registrarProjetoLei(factory, autor, titulo, ementa, justif
     return retorno;
 }
 
+// retorna o contrato de um PL dado o endereco deste, a interface do contrato ProjetoLei (abi) e o signer associado a factory
+export function getContratoPL(factory, endereco){
+    return new ethers.Contract(endereco, ProjetoLeiArtifact.abi, factory.runner);
+}
 
 export async function getTodosProjetosLei(factory){
     console.log("Endereço da Factory:", ContractAddress.ProjetoLeiFactory);
@@ -53,7 +57,7 @@ export async function getTodosProjetosLei(factory){
     const projetosLei = [];
     for(let i = 0; i < enderecosProjetos.length; i++){
         // instanciação de cada contrato filho
-        const contratoPL = new ethers.Contract(enderecosProjetos[i], ProjetoLeiArtifact.abi, factory.runner);
+        const contratoPL = getContratoPL(factory, enderecosProjetos[i]);
         
         const dados = await contratoPL.projeto();
         const status = await contratoPL.status();
@@ -102,7 +106,7 @@ export async function getProjetoLei(factory, endereco) {
         throw new Error("Projeto de Lei não encontrado");
     }
 
-    const contratoPL = new ethers.Contract(endereco, ProjetoLeiArtifact.abi, factory.runner);
+    const contratoPL = new getContratoPL(factory, endereco);
 
     const dados = await contratoPL.projeto();
     const status = await contratoPL.status();

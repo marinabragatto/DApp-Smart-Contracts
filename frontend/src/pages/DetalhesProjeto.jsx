@@ -1,7 +1,7 @@
 import { useParams, useNavigate } from "react-router-dom";
 import { useContext, useEffect, useState } from "react";
 import { WalletContext } from "../context/WalletContext";
-import { getProjetoLei, votarProjetoLei, finalizarProjetoLei } from "../contracts/contracts";
+import { getProjetoLei, votarProjetoLei, finalizarProjetoLei, getContratoPL } from "../contracts/contracts";
 import Navbar from "../components/Navbar";
 
 import "../styles/DetalhesProjeto.css";
@@ -25,27 +25,96 @@ function DetalhesProjeto() {
 
         if (!factory || !endereco) return;
 
-        async function carregarProjeto() {
-            setLoading(true);
-            setErro("");
+        let ativo = true;
 
+        const contratoPL = getContratoPL(factory, endereco);
+
+        async function carregarProjeto() {
             try{
                 const retorno = await getProjetoLei(factory, endereco);
-                console.log("Projeto consultado:", retorno);
+               
+                if(ativo){
+                    console.log("Projeto consultado:", retorno);
+                    setProjeto(retorno);
+                    setErro("");
+                }
 
-                setProjeto(retorno);
             } 
             catch (error){
                 console.error(error);
-                setErro("Erro ao consultar o Projeto de Lei");
+                if(ativo){
+                    setErro("Erro ao consultar o Projeto de Lei");
+                }
             } 
             finally{
-                setLoading(false);
+                if(ativo){
+                    setLoading(false);
+                }
             }
         }
 
-        carregarProjeto();
+        async function handleNovoVoto(enderecoContrato, enderecoDeputado, nomeDeputado){
+            if(!ativo) return;
+            
+            // atualiza apenas o PL que eu estou vendo no momento
+            if(enderecoContrato.toLowerCase() == endereco.toLocaleLowerCase()){ 
+                console.log("Novo voto neste projeto!");
+                console.log("Deputado:", nomeDeputado);
 
+                await carregarProjeto();    
+            }
+        }
+
+        async function handleEstadoPL(enderecoContrato, status){
+            if(!ativo) return;
+
+            console.log("Evento EstadoPL recebido!");
+            console.log("Contrato:", enderecoContrato);
+            console.log("Novo status:", Number(status));
+
+            await carregarProjeto();
+        }
+
+        async function inicializar() {
+            try{
+                setLoading(true);
+                
+                await factory.on("NovoVoto", handleNovoVoto);
+
+                if(!ativo) return;
+                console.log("Listener NovoVoto registrado.");
+
+                 await contratoPL.on("EstadoPL", handleEstadoPL);
+
+                if (!ativo) return;
+                console.log("Listener EstadoPL registrado.");
+         
+                await carregarProjeto();
+            }
+            catch(error){
+                console.error("Ero na inicialização:", error);
+
+                if(ativo){
+                    setErro("Erro ao inicializar o projeto");
+                    setLoading(false);
+                }
+            }
+        }
+
+        const inicializacao = inicializar();
+        
+        return () => { 
+            ativo = false;
+
+            inicializacao.then(async () => {
+                await factory.off("NovoVoto", handleNovoVoto);
+                await contratoPL.off("EstadoPL", handleEstadoPL);
+                console.log("Listeners do projeto removidos.");
+            }).catch(error => {
+                console.error("Erro ao remover listeners:", error);         
+            });
+        };
+        
     }, [factory, endereco]);
 
     if(erro){
