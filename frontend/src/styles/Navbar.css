@@ -1,92 +1,80 @@
-.sidebar {
-    width: 255px;
-    background: #123c2b;
-    color: white;
-    padding: 28px 18px;
-    display: flex;
-    flex-direction: column;
-    flex-shrink: 0;
-}
+/* O cabeçalho (verde, banner, logo, título, faixa) vem do Initial.css,
+   com exatamente o mesmo tamanho. Aqui ficam só as diferenças:
+   os links dentro da faixa e a pílula da carteira. */
 
-.brand {
+/* ===== LINKS NA FAIXA ESCURA (altura da faixa = a da página inicial) ===== */
+.lc-nav {
     display: flex;
+    flex-wrap: nowrap;
     align-items: center;
-    gap: 12px;
-    padding: 0 8px 35px;
+    justify-content: flex-end;
+    gap: 6px;
+    height: var(--stripe-h);
+    padding: 0 clamp(14px, 1.3vw, 18px);
+    overflow: hidden;
 }
 
-.brand-icon {
-    background: #f5d547;
-    color: #123c2b;
-    width: 43px;
-    height: 43px;
-    border-radius: 12px;
-    display: grid;
-    place-items: center;
-    font-size: 25px;
-}
-
-.brand h2 {
-    margin: 0;
-    font-size: 21px;
-}
-
-.brand span {
-    font-size: 10px;
-    color: #b8d1c1;
-}
-
-.menu-label {
-    color: #91b5a0;
-    font-size: 10px;
-    font-weight: bold;
-    letter-spacing: 1.2px;
-    margin: 20px 10px 10px;
-}
-
-.menu-item {
-    width: 100%;
-    padding: 13px 12px;
-    display: flex;
+.lc-link {
+    display: inline-flex;
     align-items: center;
-    gap: 12px;
-    border: none;
-    border-radius: 8px;
-    color: #d8e8dd;
-    background: transparent;
-    text-align: left;
-    font-size: 13px;
-    margin-bottom: 5px;
+    height: calc(var(--stripe-h) - 4px);
+    padding: 0 clamp(8px, 0.9vw, 12px);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.08);
+    color: #fff;
+    font-size: clamp(11px, 1vw, 13px);
+    font-weight: 600;
+    line-height: 1;
+    white-space: nowrap;
+    text-decoration: none;
+    transition: background 0.15s ease;
 }
 
-.menu-item span {
-    font-size: 17px;
+.lc-link:hover {
+    background: rgba(255, 255, 255, 0.2);
 }
 
-.menu-item:hover,
-.menu-item.active {
-    background: #24573e;
-    color: #f5d547;
+.lc-link.is-active {
+    background: rgba(255, 255, 255, 0.28);
+    font-weight: 700;
 }
 
-.sidebar-bottom {
-    margin-top: auto;
-    padding: 20px 8px 0;
-    border-top: 1px solid #315a44;
-    color: #b8d1c1;
-    font-size: 11px;
+.lc-link:focus-visible {
+    outline: 3px solid #bfe8d3;
+    outline-offset: 1px;
 }
 
-.flag {
-    font-size: 23px;
+/* ===== PÍLULA DA CARTEIRA (mesma forma do botão, texto menor) ===== */
+.connect-button.lc-wallet {
+    font-size: clamp(11px, 1vw, 13px);
+    font-weight: 500;
+    cursor: default;
 }
 
-.sidebar-bottom p {
-    margin-bottom: 0;
+.connect-button.lc-wallet:hover:not(:disabled) {
+    transform: none;
+    box-shadow: none;
 }
 
-@media (max-width: 650px) {
-    .sidebar {
-        display: none;
+.connect-button.lc-wallet .connect-icon {
+    width: 20px;
+    height: 20px;
+}
+
+/* ===== CELULAR: os links quebram de linha e a faixa cresce ===== */
+@media (max-width: 640px) {
+    .lc-nav {
+        flex-wrap: wrap;
+        justify-content: center;
+        height: auto;
+        min-height: var(--stripe-h);
+        padding-top: 4px;
+        padding-bottom: 4px;
+        overflow: visible;
+    }
+
+    .lc-link {
+        height: auto;
+        padding: 3px 12px;
     }
 }
