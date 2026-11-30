@@ -7,7 +7,11 @@ import {
     changeTestNetwork
 } from "../services/blockchain";
 import { useNavigate } from "react-router-dom";
-
+import logo from "../assets/jus.png";
+import iconProjetos from "../assets/papeis.png";
+import iconVotacoes from "../assets/voto.png";
+import iconBlockchain from "../assets/blockchain.png"
+import banner from "../assets/planalto.png"
 import { WalletContext } from "../context/WalletContext";
 import { getDeputadoName, getFactory } from "../contracts/contracts";
 import "../styles/Initial.css";
@@ -69,86 +73,112 @@ function Initial(){
     }
 
 
+
+// Dentro do seu componente (mantenha seu useState/handleMetaMask/connecting):
     return (
-        <div className="initial-page">
+    <div className="initial-page">
+        <main className="initial-container">
 
-            <main className="initial-container">
+            {/* ===== CABEÇALHO ===== */}
+            <header className="initial-header">
 
-                <header className="initial-header">
-                    <div className="initial-logo">⚖</div>
-                    <h1>LeiChain</h1>
-                    <p>Democracia e transparência em blockchain</p>
-                </header>
+                 <div
+                    className="initial-header-banner"
+                    style={{ backgroundImage: `url(${banner})` }}
+                    aria-hidden="true"
+                /> 
+                
+                <div className="initial-header-content">
+                    <div className="initial-brand">
+                        <div className="initial-logo">
+                       <img src={logo} alt="LeiChain" />
+                            
+                        </div>
 
-                <section className="initial-welcome">
-                    <h2>
-                        Bem-vindo ao <span>LeiChain</span>
-                    </h2>
-
-                    <p>
-                        Uma plataforma que utiliza a tecnologia blockchain
-                        para tornar o processo legislativo mais transparente
-                        e acessível.
-                    </p>
+                        <div className="initial-brand-text">
+                            <h1>LeiChain</h1>
+                            <p>Democracia e transparência em blockchain</p>
+                        </div>
+                    </div>
 
                     <button
                         className="connect-button"
                         onClick={handleMetaMask}
                         disabled={connecting}
                     >
-                        {connecting
-                            ? "Conectando..."
-                            : "Conectar com MetaMask"
-                        }
-                        {!connecting && <span>→</span>}
+                        <svg
+                            className="connect-icon"
+                            viewBox="0 0 24 24"
+                            aria-hidden="true"
+                        >
+                            <circle cx="12" cy="7.5" r="4.5" />
+                            <path d="M3 21c0-4.4 4-7 9-7s9 2.6 9 7z" />
+                        </svg>
+                        {connecting ? "Conectando..." : "Conectar com MetaMask"}
                     </button>
+                </div>
 
-                    
+                <div className="initial-header-stripe" />
+            </header>
 
-                    <small>
-                        Conecte sua carteira para acessar a plataforma.
-                    </small>
-                </section>
+            {/* ===== SERVIÇOS ===== */}
+            <section className="initial-services">
 
-                <section className="initial-features">
+                <h2>Serviços para Você</h2>
 
-                    <div className="feature-card">
-                        <div className="feature-icon">📄</div>
-                        <h3>Projetos de lei</h3>
+                {/* Divisor decorativo */}
+                <div className="initial-divider" aria-hidden="true">
+                    <span />
+                    <i />
+                    <span />
+                </div>
+
+                <div className="initial-features">
+
+                    <article className="feature-card">
+                        <h3>Projetos de Lei</h3>
+                        {/* Espaço do ícone */}
+                        <div className="feature-icon">
+                            <img src={iconProjetos} alt="" />
+                        </div>
                         <p>
                             Consulte os projetos cadastrados e acompanhe
                             suas propostas legislativas.
                         </p>
-                    </div>
+                    </article>
 
-                    <div className="feature-card">
-                        <div className="feature-icon">📊</div>
+                    <article className="feature-card">
                         <h3>Votações</h3>
+                        <div className="feature-icon">
+                            <img src={iconVotacoes} alt="" />
+                        </div>
                         <p>
                             Acompanhe as votações, seus resultados e
                             as decisões legislativas.
                         </p>
-                    </div>
+                    </article>
 
-                    <div className="feature-card">
-                        <div className="feature-icon">🔗</div>
-                        <h3>Blockchain</h3>
+                    <article className="feature-card">
+                        <h3>Transparência via Blockchain</h3>
+                        <div className="feature-icon">
+                            <img src={iconBlockchain} alt="" />
+                        </div>
                         <p>
-                            Transparência e rastreabilidade das
-                            informações por meio de registros descentralizados.
+                            Transparência e rastreabilidade das informações
+                            por meio de registros descentralizados.
                         </p>
-                    </div>
+                    </article>
 
-                </section>
+                </div>
 
                 <footer className="initial-footer">
-                    LeiChain © 2026
+                    <strong>LeiChain © 2026</strong>
                     <span>Transparência • Participação • Tecnologia</span>
                 </footer>
+            </section>
 
-            </main>
-
-        </div>
+        </main>
+    </div>
     );
 }   
 

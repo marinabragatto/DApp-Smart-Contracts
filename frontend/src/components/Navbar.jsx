@@ -26,7 +26,7 @@ function Navbar({ nomeDept, active }) {
 
                 <button
                     className={`menu-item ${active === "projetos" ? "active" : ""}`}
-                    onClick={() => navigate("/listar-projetos")}
+                    onClick={() => navigate("/projetos/todos")}
                 >
                     <span>📄</span> Projetos de lei
                 </button>
@@ -42,7 +42,7 @@ function Navbar({ nomeDept, active }) {
                             <span>＋</span> Criar projeto
                         </button>
 
-                        <button className="menu-item" onClick={() => navigate("/listar-projetos")}>
+                        <button className="menu-item" onClick={() => navigate("/projetos/todos")}>
                             <span>✓</span> Votações
                         </button>
                     </>

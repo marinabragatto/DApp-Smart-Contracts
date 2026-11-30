@@ -1,8 +1,8 @@
 
 import { useContext, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { useParams } from "react-router-dom";
 
-// Importa o contexto que contém as informações compartilhadas sobre a carteira e a conexão com a blockchain.
 import { WalletContext } from "../context/WalletContext";
 import Navbar from "../components/Navbar";
 
@@ -11,6 +11,9 @@ import "../styles/ListarProjetos.css";
 import { getTodosProjetosLei, getContratoPL } from "../contracts/contracts";
 
 function ListarProjetos() {
+
+    const { tipo } = useParams();
+    const meusProjetos = tipo === "meus";
 
     const { factory, nomeDept, account } = useContext(WalletContext);
 
@@ -24,6 +27,9 @@ function ListarProjetos() {
 
     // O useEffect permite executar ações externas à renderização, como acessar a blockchain ou registrar listeners de eventos
     useEffect(() => {
+
+
+        console.log("meus projetos: ", meusProjetos, tipo)
 
         if(!factory) return;
 
@@ -41,6 +47,11 @@ function ListarProjetos() {
                 for (const projeto of retorno) {
                     await escutarContrato(projeto.endereco);
                 }
+
+                const projetosFiltrados = meusProjetos
+                    ? retorno.filter(projeto => 
+                    projeto.autor.toLowerCase() === account.toLowerCase()
+                    )  : retorno;
 
                 if (ativo) {
                     console.log("Projetos encontrados:", retorno);
@@ -199,7 +210,7 @@ function ListarProjetos() {
     return (
         <div className="dashboard">
 
-            <Navbar nomeDept={nomeDept} active="listar-projetos" />
+            <Navbar nomeDept={nomeDept} active="projetos/todos" />
 
             <main className="main-content">
 
@@ -231,7 +242,7 @@ function ListarProjetos() {
                             TRANSPARÊNCIA LEGISLATIVA
                         </span>
 
-                        <h2>Projetos cadastrados</h2>
+                        <h2>{meusProjetos ? "Meus Projetos" : "Projetos cadastrados"}</h2>
 
                         <p>
                             Consulte todas as propostas legislativas
@@ -246,7 +257,7 @@ function ListarProjetos() {
 
                     <div className="section-heading">
                         <div>
-                            <h2>Todos os projetos</h2>
+                            <h2>{meusProjetos ? "Meus projetos" : "Todos os projetos"}</h2>
 
                             <p>
                                 Projetos registrados na plataforma LeiChain.

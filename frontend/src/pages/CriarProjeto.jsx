@@ -1,15 +1,8 @@
 import { useContext, useEffect, useState } from "react"
-import { 
-    connectWallet, 
-    getCurrentNetwork, 
-    getProvider, 
-    getSigner 
-} from "../services/blockchain";
 import { useNavigate } from "react-router-dom";
 
 import { WalletContext } from "../context/WalletContext";
-import { getDeputadoName, getFactory } from "../contracts/contracts";
-// import "../styles/CriarProjeto.css";
+
 
 import Navbar from "../components/Navbar";
 import '../styles/CriarProjeto.css';
@@ -68,7 +61,7 @@ function CriarProjeto(){
 
             alert("Projeto de Lei registrado com sucesso!");
             
-            navigate("/listar-projetos");
+            navigate("/projetos/todos");
         } 
         catch(error){
             console.error("Erro ao registrar projeto:", error);

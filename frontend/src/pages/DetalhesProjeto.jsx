@@ -330,7 +330,7 @@ function DetalhesProjeto() {
 
             <Navbar
                 nomeDept={nomeDept}
-                active="listar-projetos"
+                active="projetos/todos"
             />
 
             <main className="main-content">
@@ -365,7 +365,7 @@ function DetalhesProjeto() {
 
                     <button
                         className="detalhes-voltar"
-                        onClick={() => navigate("/listar-projetos")}
+                        onClick={() => navigate("/projetos/todos")}
                     >
                         ← Voltar aos projetos
                     </button>

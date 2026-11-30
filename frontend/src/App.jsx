@@ -19,7 +19,7 @@ function App() {
           <Route path="/" element={<Initial/>}/>
           <Route path="/perfil" element={<Perfil/>}/>
           <Route path="/perfil/criar-projeto" element={<CriarProjeto/>}/>
-          <Route path="/listar-projetos" element={<ListarProjetos/>}/>
+          <Route path="/projetos/:tipo" element={<ListarProjetos/>}/>
           <Route path="/projeto/:endereco" element={<DetalhesProjeto/>}/>
         </Routes>
       </WalletProvider>

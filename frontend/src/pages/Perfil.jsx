@@ -15,7 +15,11 @@ function Perfil(){
     }
 
     async function handleListarProjetos(){
-        navigate("/listar-projetos");
+        navigate("/projetos/todos");
+    }
+
+    async function handleListarMeusProjetos(){
+        navigate("/projetos/meus");
     }
 
     if(!account){
@@ -122,7 +126,8 @@ function Perfil(){
                                         Acompanhe os projetos que você
                                         apresentou.
                                     </p>
-                                    <button className="secondary-button">
+                                    <button className="secondary-button"
+                                    onClick={handleListarMeusProjetos}>
                                         Consultar projetos <span>→</span>
                                     </button>
                                 </div>
