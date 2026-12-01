@@ -91,7 +91,19 @@ Como testar:
 
 Essas soluções funcionaram durante os testes locais. São problemas relacionados à sincronização da MetaMask com a rede de desenvolvimento, e não necessariamente à implementação dos contratos.
 
-
+## Para rodar acessando máquinas da própria rede:
+``
+npm run dev -- --host 0.0.0.0
+``
+Descobrir o IP da máquina host, liberar conexoes
+``
+hostname -I
+sudo ufw allow 5173/tcp
+``
+Outro Computador Acessar via:
+``
+http://IP$DO$HOST:5173
+``
 
 
 

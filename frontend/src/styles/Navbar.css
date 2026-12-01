@@ -45,13 +45,13 @@
 }
 
 /* ===== PÍLULA DA CARTEIRA (mesma forma do botão, texto menor) ===== */
-.connect-button.lc-wallet {
+.connect-button {
     font-size: clamp(11px, 1vw, 13px);
     font-weight: 500;
     cursor: default;
 }
 
-.connect-button.lc-wallet:hover:not(:disabled) {
+.connect-button {
     transform: none;
     box-shadow: none;
 }

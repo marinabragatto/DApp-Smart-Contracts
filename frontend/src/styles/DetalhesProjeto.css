@@ -1,8 +1,14 @@
+
+
 .detalhes-projeto {
     display: flex;
     flex-direction: column;
-    gap: 24px;
+    /* gap: 24px; */
     min-width: 0;
+}
+
+.topbar {
+    position: relative;
 }
 
 /* Botão de retorno */
@@ -16,6 +22,10 @@
     font-size: 14px;
     font-weight: 600;
     cursor: pointer;
+    position: absolute;
+    top: 0;
+    left: 0;
+    margin: 1rem 0 0 2rem;
 }
 
 .detalhes-voltar:hover {

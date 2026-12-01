@@ -24,74 +24,19 @@ function Initial(){
     const {SetAccount, SetProvider, SetSigner, SetIsDept, SetNomeDept, provider, SetFactory} = useContext(WalletContext);
     
 
-    async function handleMetaMask() {
-        try{
-            setConnecting(true);
-
-            // await changeTestNetwork(31337);
-            await changeTestNetwork(11155111);
+    
 
 
-            const prov = getProvider();
-            console.log("Provider:", prov);
-            const acc = await connectWallet(prov);
-            const sig = await getSigner(prov);
-            const factory = await getFactory(sig);
-            const nomeDept = await getDeputadoName(factory, acc);
-            
-            SetProvider(prov);
-            SetSigner(sig);
-            SetAccount(acc);
-            SetNomeDept(nomeDept);
-            SetFactory(factory);
-            SetIsDept(Boolean(nomeDept));
-            navigate("/perfil");
-
-        }
-        catch (error){
-            console.error(error);
-        }
-    }
-
-    async function handleNetwork() {
-        try{
-            const net = getCurrentNetwork(provider);
-        }
-        catch (error){
-            console.error(error);
-        }
-
-
-        console.log(window.ethereum.selectedAddress);
-    }
-
-    async function handleAccount() {
-        try{
-            // console.log("account:" , account);
-            // console.log("provider", provider);
-
-        }
-        catch (error){
-            console.error(error);
-        }
-    }
-
-
-
-// Dentro do seu componente (mantenha seu useState/handleMetaMask/connecting):
     return (
     <div className="initial-page">
         <main className="initial-container">
 
-            {/* ===== CABEÇALHO ===== */}
            <NavBar  />
 
-            {/* ===== SERVIÇOS ===== */}
             <section className="initial-services">
 
                 <h2>Serviços para Você</h2>
 
-                {/* Divisor decorativo */}
                 <div className="initial-divider" aria-hidden="true">
                     <span />
                     <i />
@@ -138,7 +83,7 @@ function Initial(){
 
                 <footer className="initial-footer">
                     <strong>LeiChain © 2026</strong>
-                    <span>Transparência • Participação • Tecnologia</span>
+                    <span> Transparência • Participação • Tecnologia</span>
                 </footer>
             </section>
 

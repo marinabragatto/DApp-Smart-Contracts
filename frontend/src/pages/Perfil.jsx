@@ -7,14 +7,15 @@ import "../styles/Perfil.css";
 import NavbarGeral from "../components/NavbarGeral";
 import iconProjetos from "../assets/papeis.png";
 import iconVotacoes from "../assets/voto.png";
+import LayersIcon from "../assets/pencil.png";
 
 function Perfil(){
-    const {account, provider, signer, nomeDept} = useContext(WalletContext);
+    const {account, nomeDept} = useContext(WalletContext);
     const navigate = useNavigate();
 
     
     async function handleCriarProjeto(){
-        navigate("/perfil/criar-projeto");
+        navigate("/criar-projeto");
     }
 
     async function handleListarProjetos(){
@@ -67,7 +68,9 @@ function Perfil(){
                                     onClick={handleCriarProjeto}
                                 >
                                     <h3>Criar Projeto de Lei</h3>
-                                    
+                                    <div className="feature-icon">
+                                        <img src={iconProjetos} alt="" />
+                                    </div>
                                     <p>
                                         Apresente uma nova proposta legislativa
                                         para votação.
@@ -80,7 +83,7 @@ function Perfil(){
                                 >
                                     <h3>Votar em Projetos</h3>
                                     <div className="feature-icon">
-                                        {/* <img src={iconVotacoes} alt="" /> */}
+                                        <img src={iconVotacoes} alt="" />
                                     </div>
                                     <p>
                                         Consulte propostas em andamento e
@@ -93,7 +96,9 @@ function Perfil(){
                                     onClick={handleListarMeusProjetos}
                                 >
                                     <h3>Meus Projetos</h3>
-                                    {/* <div className="feature-icon">{LayersIcon}</div> */}
+                                    <div className="feature-icon">
+                                        <img src={LayersIcon} alt="" />
+                                    </div>
                                     <p>
                                         Acompanhe os projetos que você
                                         apresentou.

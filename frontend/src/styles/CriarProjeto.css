@@ -1,10 +1,27 @@
 
+.topbar{
+    /* position: relative; */
+    display: flex;
+    gap: 25px;
+    flex-direction: column;
+    /* justify-content: center; */
+    align-items: center;
+    
+}
+
+.welcome{
+    display: flex;
+    /* gap: 25px; */
+    /* flex-direction: column; */
+    justify-content: center;
+    align-items: center;
+}
+
 .create-project-section {
     background: #ffffff;
     border: 1px solid #e5e7eb;
     border-radius: 16px;
     padding: 32px;
-    margin-top: 28px;
 }
 
 .create-project-section .section-heading {

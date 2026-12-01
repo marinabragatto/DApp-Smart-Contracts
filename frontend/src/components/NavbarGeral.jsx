@@ -39,7 +39,7 @@ function NavbarGeral() {
     ];
 
     if (isDept) {
-        LINKS.push({ to: "/perfil/criar-projeto", label: "Criar Projeto" });
+        LINKS.push({ to: "/criar-projeto", label: "Criar Projeto" });
     }
 
     async function handleMetaMask() {

@@ -2,7 +2,7 @@ import { useParams, useNavigate } from "react-router-dom";
 import { useContext, useEffect, useState } from "react";
 import { WalletContext } from "../context/WalletContext";
 import { getProjetoLei, votarProjetoLei, finalizarProjetoLei, getContratoPL } from "../contracts/contracts";
-import Navbar from "../components/NavbarGeral";
+import NavbarGeral from "../components/NavbarGeral";
 import { recuperarDocumento } from "../services/documentos";
 import "../styles/DetalhesProjeto.css";
 
@@ -324,44 +324,19 @@ function DetalhesProjeto() {
         }
     }
 
-
     return (
+        <div className="initial-page">
         <div className="dashboard">
 
-            <Navbar
-                nomeDept={nomeDept}
-                active="projetos/todos"
-            />
+            <NavbarGeral />
 
             <main className="main-content">
 
                 <header className="topbar">
-                    <div>
-                      <span className="breadcrumb">
-                            LeiChain / Projetos de lei / Detalhes
-                        </span>
-
                         <h1>Detalhes do projeto</h1>
-                    </div>
-
-                    <div className="wallet-info">
-                        <span className="wallet-status"></span>
-
-                        <span>
-                            {account
-                                ? "Carteira conectada"
-                                : "Carteira desconectada"}
+                        <span className="welcome-tag">
+                                PROJETO DE LEI Nº {projeto.indice + 1}
                         </span>
-
-                        <strong>
-                            {account
-                                ? `${account.slice(0, 6)}...${account.slice(-4)}`
-                                : "Não conectada"}
-                        </strong>
-                    </div>
-                </header>
-
-                <div className="detalhes-projeto">
 
                     <button
                         className="detalhes-voltar"
@@ -369,13 +344,14 @@ function DetalhesProjeto() {
                     >
                         ← Voltar aos projetos
                     </button>
+                </header>
+
+                <div className="detalhes-projeto">
+
+
 
                     <section className="welcome">
 
-                        <div>
-                            <span className="welcome-tag">
-                                PROJETO DE LEI Nº {projeto.indice + 1}
-                            </span>
 
                             <h2>{projeto.titulo}</h2>
 
@@ -384,11 +360,11 @@ function DetalhesProjeto() {
                             <span className="detalhes-status">
                                 {getProjetoStatus(projeto)}
                             </span>
-                        </div>
+                        
 
-                        <div className="welcome-symbol">
+                        {/* <span className="welcome-symbol">
                             ⚖️
-                        </div>
+                        </span> */}
 
                     </section>
 
@@ -688,7 +664,7 @@ function DetalhesProjeto() {
 
                 </div>
 
-                <footer className="footer">
+                <footer className="initial-footer">
                     <span>LeiChain © 2026</span>
                     <span>
                         Transparência • Participação • Tecnologia
@@ -697,6 +673,7 @@ function DetalhesProjeto() {
 
             </main>
 
+        </div>
         </div>
     );
 }
