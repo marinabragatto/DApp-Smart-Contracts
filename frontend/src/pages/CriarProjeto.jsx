@@ -4,7 +4,7 @@ import { useNavigate } from "react-router-dom";
 import { WalletContext } from "../context/WalletContext";
 
 
-import Navbar from "../components/Navbar";
+import NavbarGeral from "../components/NavbarGeral";
 import '../styles/CriarProjeto.css';
 import { registrarProjetoLei } from "../contracts/contracts";
 import { ethers } from "ethers";
@@ -75,7 +75,7 @@ function CriarProjeto(){
     return (
         <div className="dashboard">
 
-            <Navbar nomeDept={nomeDept} active="criar-projeto" />
+            <NavbarGeral nomeDept={nomeDept} active="criar-projeto" />
 
             <main className="main-content">
 

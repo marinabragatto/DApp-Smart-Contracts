@@ -19,9 +19,8 @@ import "../styles/Navbar.css"; // o CSS novo que você mandou
 
 const LINKS = [
     { to: "/perfil", label: "Início" },
-    { to: "/projetos", label: "Projetos de Lei" },
-    { to: "/criar-projeto", label: "Criar Projeto" },
-    { to: "/votacoes", label: "Votações" }
+    { to: "/projetos/todos", label: "Projetos de Lei" },
+    { to: "/perfil/criar-projeto", label: "Criar Projeto"},   
 ];
 
 function NavbarGeral() {
