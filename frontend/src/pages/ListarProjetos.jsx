@@ -207,7 +207,7 @@ function ListarProjetos() {
     }
 
 
-    return (
+        return (
         <div className="dashboard">
 
             <Navbar nomeDept={nomeDept} active="projetos/todos" />
@@ -215,17 +215,15 @@ function ListarProjetos() {
             <main className="main-content">
 
                 <header className="topbar">
-                    <div>
-                        <span className="breadcrumb">
-                            LeiChain / Projetos de lei
-                        </span>
+                    <span className="breadcrumb">
+                        LeiChain / Projetos de lei
+                    </span>
 
-                        <h1>Projetos de lei</h1>
-                    </div>
+                    <h1>Projetos de lei</h1>
 
                     <div className="wallet-info">
                         <span className="wallet-status"></span>
-                        <span>Carteira conectada</span>
+                        <span>Carteira conectada: </span>
 
                         <strong>
                             {account
@@ -387,6 +385,7 @@ function ListarProjetos() {
             </main>
         </div>
     );
+
 }
 
 export default ListarProjetos;

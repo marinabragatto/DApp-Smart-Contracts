@@ -1,10 +1,53 @@
+.topbar {
+    color: #263449;
+    display: flex;
+    flex-direction: column;
+    text-align: center;
+    padding: 1rem;
+    border-bottom: 1px solid #e5e7eb;
+}
+.dashboard {
+    width: 100%;
+    min-height: 100vh;
+    position: relative;
+}
+
+.topbar h1 {
+    color: black;
+}
+
+.welcome {
+    display: flex;
+    flex-direction: column;
+    text-align: center;
+    color: #263449;
+    padding: 1rem;
+}
+
+.welcome h2 {
+    color: black;
+}
+
+footer {
+    position: absolute;
+    width: 100%;
+    bottom: 0;
+    margin-bottom: .5rem;
+    text-align: center;
+    color: #263449;
+}
+/* ======================== */
 
 .projects-section {
-    margin-top: 28px;
     padding: 28px;
     background: #ffffff;
     border: 1px solid #e5e7eb;
     border-radius: 16px;
+    color: #263449;
+}
+
+.section-heading h2 {
+    color: black;
 }
 
 .projects-section .section-heading {

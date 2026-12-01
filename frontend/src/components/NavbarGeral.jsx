@@ -46,7 +46,9 @@ function NavbarGeral() {
         try {
             setConnecting(true);
 
-            await changeTestNetwork(31337);
+            // await changeTestNetwork(31337);
+            await changeTestNetwork(11155111);
+
 
             const prov = getProvider();
             const acc = await connectWallet(prov);

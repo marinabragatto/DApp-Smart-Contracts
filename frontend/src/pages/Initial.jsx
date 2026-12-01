@@ -28,7 +28,9 @@ function Initial(){
         try{
             setConnecting(true);
 
-            await changeTestNetwork(31337);
+            // await changeTestNetwork(31337);
+            await changeTestNetwork(11155111);
+
 
             const prov = getProvider();
             console.log("Provider:", prov);
@@ -82,7 +84,7 @@ function Initial(){
         <main className="initial-container">
 
             {/* ===== CABEÇALHO ===== */}
-           <NavBar onConnect={handleMetaMask} connecting={connecting} />
+           <NavBar  />
 
             {/* ===== SERVIÇOS ===== */}
             <section className="initial-services">

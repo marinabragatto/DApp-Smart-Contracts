@@ -32,6 +32,7 @@ contract ProjetoLeiFactory {
         registraDeputado("dep3", 0x90F79bf6EB2c4f870365E785982E1f101E93b906);
         registraDeputado("dep4", 0x15d34AAf54267DB7D7c367839AAf71A00a2C6A65);
         registraDeputado("dep5", 0x9965507D1a55bcC2695C58ba16FB37d819B0A4dc);
+        registraDeputado("Deputada Marina", 0xDCb6bCf88360B77c717B2f01b2fB4aEBf4003447);
 
         totalDeputados = 5;
     }
