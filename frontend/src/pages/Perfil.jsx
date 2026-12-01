@@ -5,6 +5,8 @@ import { useLocation, useNavigate } from "react-router-dom";
 import {WalletContext}  from "../context/WalletContext";
 import "../styles/Perfil.css";    
 import NavbarGeral from "../components/NavbarGeral";
+import iconProjetos from "../assets/papeis.png";
+import iconVotacoes from "../assets/voto.png";
 
 function Perfil(){
     const {account, provider, signer, nomeDept} = useContext(WalletContext);

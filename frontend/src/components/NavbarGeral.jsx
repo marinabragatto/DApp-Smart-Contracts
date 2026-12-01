@@ -17,11 +17,7 @@ import banner from "../assets/planalto.png";
 import "../styles/Initial.css";
 import "../styles/Navbar.css"; // o CSS novo que você mandou
 
-const LINKS = [
-    { to: "/perfil", label: "Início" },
-    { to: "/projetos/todos", label: "Projetos de Lei" },
-    { to: "/perfil/criar-projeto", label: "Criar Projeto"},   
-];
+
 
 function NavbarGeral() {
     const navigate = useNavigate();
@@ -34,8 +30,17 @@ function NavbarGeral() {
         SetSigner,
         SetIsDept,
         SetNomeDept,
-        SetFactory
+        SetFactory,
+        isDept
     } = useContext(WalletContext);
+    const LINKS = [
+    { to: "/perfil", label: "Início" },
+    { to: "/projetos/todos", label: "Projetos de Lei" },
+    ];
+
+    if (isDept) {
+        LINKS.push({ to: "/perfil/criar-projeto", label: "Criar Projeto" });
+    }
 
     async function handleMetaMask() {
         try {

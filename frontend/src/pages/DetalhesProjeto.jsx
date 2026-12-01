@@ -2,7 +2,7 @@ import { useParams, useNavigate } from "react-router-dom";
 import { useContext, useEffect, useState } from "react";
 import { WalletContext } from "../context/WalletContext";
 import { getProjetoLei, votarProjetoLei, finalizarProjetoLei, getContratoPL } from "../contracts/contracts";
-import Navbar from "../components/Navbar";
+import Navbar from "../components/NavbarGeral";
 import { recuperarDocumento } from "../services/documentos";
 import "../styles/DetalhesProjeto.css";
 

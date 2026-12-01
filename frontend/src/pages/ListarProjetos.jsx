@@ -4,7 +4,7 @@ import { useNavigate } from "react-router-dom";
 import { useParams } from "react-router-dom";
 
 import { WalletContext } from "../context/WalletContext";
-import Navbar from "../components/NavbarAntiga";
+import Navbar from "../components/NavbarGeral";
 
 import "../styles/ListarProjetos.css";
 

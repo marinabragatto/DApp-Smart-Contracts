@@ -11,7 +11,7 @@ import logo from "../assets/jus.png";
 import iconProjetos from "../assets/papeis.png";
 import iconVotacoes from "../assets/voto.png";
 import iconBlockchain from "../assets/blockchain.png"
-import banner from "../assets/planalto.png"
+
 import { WalletContext } from "../context/WalletContext";
 import { getDeputadoName, getFactory } from "../contracts/contracts";
 import "../styles/Initial.css";
