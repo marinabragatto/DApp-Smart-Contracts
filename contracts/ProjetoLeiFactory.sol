@@ -27,14 +27,15 @@ contract ProjetoLeiFactory {
     constructor(){
         administrador = msg.sender;
 
-        registraDeputado("dep1", 0x70997970C51812dc3A010C7d01b50e0d17dc79C8);
-        registraDeputado("dep2", 0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC);
-        registraDeputado("dep3", 0x90F79bf6EB2c4f870365E785982E1f101E93b906);
-        registraDeputado("dep4", 0x15d34AAf54267DB7D7c367839AAf71A00a2C6A65);
-        registraDeputado("dep5", 0x9965507D1a55bcC2695C58ba16FB37d819B0A4dc);
+        registraDeputado("Deputado yurimutz", 0xE7dba95Cf0460310de0c5b204b9D9ac8Af2872bd);
+        registraDeputado("Deputada milenacurtinhas", 0x594a13Bf356dE3fDFA7b183e7dF6e0e0c4A88aCa);
+        registraDeputado("Deputada malu", 0x33B1f361A797a2Fb7651213e47dFa8179914a224);
+        registraDeputado("Deputado rafaelmatos", 0xb8EB4486b49Af8398fC6441C5CC4655Cd500ceDC);
+        registraDeputado("Deputada Thais", 0x5a6A2d497400d4c4d10c57ff891F4b2353fa13a6);
         registraDeputado("Deputada Marina", 0xDCb6bCf88360B77c717B2f01b2fB4aEBf4003447);
+        registraDeputado("Deputada jcquadros", 0xe050AF79F810fcC80cE2333E43Bd2987d7A1A51D);
 
-        totalDeputados = 5;
+        totalDeputados = 7;
     }
 
     modifier acessoRestrito() {

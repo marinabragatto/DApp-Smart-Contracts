@@ -69,7 +69,7 @@ contract ProjetoLei {
         status =  StatusProjeto.EM_VOTACAO;
         projetoLeiFactory = msg.sender;
 
-        prazo = block.timestamp + 2 minutes;
+        prazo = block.timestamp + 3 minutes;
     }
 
     modifier restricaoChamada(){

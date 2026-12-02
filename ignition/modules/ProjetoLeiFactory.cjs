@@ -27,7 +27,7 @@ async function main() {
         deployer_adress
     );
 
-    console.log("Account balance:", (await provider.getBalance(deployer_adress)).toString());
+    // console.log("Account balance:", (await provider.getBalance(deployer_adress)).toString());
     
 
     const ProjetoLeiFactory = await ethers.getContractFactory("ProjetoLeiFactory");
