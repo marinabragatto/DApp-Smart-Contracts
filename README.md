@@ -32,13 +32,13 @@ npx hardhat run ignition/modules/ProjetoLeiFactory.cjs --network localhost
 
 ```sh
 cd frontend
-npm run dev
+npm run dev -- --host 0.0.0.0
 ```
 
 ### 5. Rodar o backend (Terminal 4)
 ```sh
 cd backend
-npm start
+npm start -- --host 0.0.0.0
 ```
 
 ### Eventos dos Smart Contracts
@@ -61,41 +61,13 @@ As seguntes dependências foram instaladas:
 * multer: Responsável por receber os arquivos PDF.
 * better-sqlite3: Responsável por manipular o banco SQLite.
 
-## Abra [http://localhost:5173](http://localhost:5173).
+## Abra [http://localhost:5173](http://localhost:5173) (com o IP da máquina host).
 
 
-## Pendências 
-### 1. Testar o funcionamento do sistema
-Todos os eventos foram implementados, mas confere se ta tudo certo.
-Como testar:
-* Abre duas abas do frontend (localhost:5173)
-* Espera alguns segundinhos para os listeners de eventos começarem
-* Na primeira aba vai pra parte de PL's 
-* Na segunda cria um novo PL
-* Resultado: o pl deve aparecer na primeira sem necessidade de atualizar a página
-* Testar também os eventos de finalizar o projeto e novo voto (tanto nas abas de Porjetos de lei como nos detalhes de um projeto - consultar projeto -)
+## Drive com Projetos de Lei Fictícios para Teste
 * Link do drive com dos PL's para teste: [https://drive.google.com/drive/folders/1eC0ijGmDPOkYrxhVUDatUf3W68j47xXy?usp=sharing]
 
-### 2. Finalização do frontend 
-* tem umas rotas que não levam a lugar nenhum - tirar ou arrumar -
-* tirar ou implementar a parte de meus pl's (teria que filtrar os pls)
 
-### 3. Deploy dos contratos na Sepolia
-### 4. Hospedagem do frontend e do backend
-
-
-
-## Para rodar acessando máquinas da própria rede:
-``
-npm run dev -- --host 0.0.0.0
-``
-Descobrir o IP da máquina host, liberar conexoes
-``
-hostname -I
-sudo ufw allow 5173/tcp
-``
-http://IP$DO$HOST:5173
-``
 
 
 
