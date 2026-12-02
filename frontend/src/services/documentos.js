@@ -1,6 +1,6 @@
 import { ethers } from "ethers";
 
-const API_URL = "http://localhost:3001";
+const API_URL = "http://192.168.0.13:3001";
 
 export async function armazenarDocumento(arquivo) {
 

@@ -6,7 +6,7 @@ import documentsRouter from "./routes/documents.js";
 
 const app = express();
 
-app.use(cors({origin: "http://localhost:5173"}));
+app.use(cors({origin: ["http://localhost:5173", "http://192.168.0.13:5173"]}));
 
 app.use(express.json());
 

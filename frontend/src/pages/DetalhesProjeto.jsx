@@ -27,6 +27,10 @@ function DetalhesProjeto() {
     const [finalizando, setFinalizando] = useState(false);
     const [erro, setErro] = useState("");
 
+    // Novos estados
+    const [horarioBlockchain, setHorarioBlockchain] = useState(0);
+    const [horarioLocalSincronizacao, setHorarioLocalSincronizacao] = useState(0);
+
     useEffect(() => {
 
         if (!factory || !endereco) return;
@@ -124,11 +128,44 @@ function DetalhesProjeto() {
     }, [factory, endereco]);
 
     useEffect(() => {
+        if (!factory) return;
+
+        let ativo = true;
+
+        async function sincronizarHorario() {
+            try {
+                const provider = factory.runner.provider;
+                const bloco = await provider.getBlock("latest");
+
+                if (bloco && ativo) {
+                    setHorarioBlockchain(bloco.timestamp * 1000);
+                    setHorarioLocalSincronizacao(Date.now());
+                }
+            }
+            catch (error) {
+                console.error("Erro ao sincronizar horário:", error);
+            }
+        }
+
+        sincronizarHorario();
+
+        const intervaloBlockchain = setInterval(
+            sincronizarHorario,
+            30000
+        );
+
+        return () => {
+            ativo = false;
+            clearInterval(intervaloBlockchain);
+        };
+    }, [factory]);
+
+    useEffect(() => {
         const intervalo = setInterval(() => {
             setHorario(Date.now());
         }, 1000);
 
-        return () => {clearInterval(intervalo);};
+        return () => clearInterval(intervalo);
     }, []);
 
 
@@ -143,9 +180,19 @@ function DetalhesProjeto() {
     // O find() procura, no array de votos, o deputado cujo endereço corresponde à carteira atualmente conectada
     const deputadoAtual = projeto.votos.find(deputado => deputado.endereco.toLowerCase() === account?.toLowerCase());
     // Uma pessoa só pode votar se for um deputado cadsatrado, ainda não votou, o PL está em votação e dentro do prazo
-    const podeVotar = isDept && deputadoAtual?.voto === 0 && projeto.status === 0 && horario < projeto.prazo * 1000;
-    // Uma votação só pode ser finalizada por uma pessoa com carteira conectada, se o contrato está com o status == 0 (em votação) e se o prazo terminou
-    const podeFinalizarVotacao = Boolean(account) && projeto.status === 0 && horario >= projeto.prazo * 1000;
+
+    const horarioEstimadoBlockchain =
+    horarioBlockchain + (horario - horarioLocalSincronizacao);
+    const podeVotar =
+    isDept &&
+    deputadoAtual?.voto === 0 &&
+    projeto.status === 0 &&
+    horarioEstimadoBlockchain < projeto.prazo * 1000;
+
+    const podeFinalizarVotacao =
+        Boolean(account) &&
+        projeto.status === 0 &&
+        horarioEstimadoBlockchain >= projeto.prazo * 1000;
 
     // console.log("Deputado atual:", deputadoAtual);
     // console.log("Pode votar:", podeVotar);
@@ -154,7 +201,7 @@ function DetalhesProjeto() {
     function getProjetoStatus(projeto) {
         switch (projeto.status) {
             case 0:
-                if (horario >= projeto.prazo * 1000) {
+                if (horarioEstimadoBlockchain >= projeto.prazo * 1000) {
                     return "Aguardando finalização";
                 }
                 return "Em votação";
@@ -170,7 +217,7 @@ function DetalhesProjeto() {
     }
 
     function getTempo(projeto){
-        const dif = (projeto.prazo * 1000) - horario;
+        const dif = (projeto.prazo * 1000) - horarioEstimadoBlockchain;
 
         if(dif <= 0){
             return "00:00:00";
