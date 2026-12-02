@@ -2,7 +2,6 @@
 
 DApp de votação da disciplina de **Blockchain** - UFES.
 
-Esta entrega roda numa **blockchain local** do Hardhat, com contas de teste.
 
 ---
 ### 1. Instalar as dependências
@@ -12,30 +11,18 @@ npm install
 cd frontend
 npm install
 cd ..
+cd backend
+npm install
 ```
 
-### 2. Subir a blockchain local (Terminal 1)
-
-```sh
-npx hardhat node
-```
-
-Deixe este terminal aberto.
-
-### 3. Publicar o contrato (Terminal 2)
-
-```sh
-npx hardhat run ignition/modules/ProjetoLeiFactory.cjs --network localhost
-```
-
-### 4. Rodar o site (Terminal 3)
+### 2. Rodar o site (Terminal 3)
 
 ```sh
 cd frontend
 npm run dev -- --host 0.0.0.0
 ```
 
-### 5. Rodar o backend (Terminal 4)
+### 3. Rodar o backend (Terminal 4)
 ```sh
 cd backend
 npm start -- --host 0.0.0.0
