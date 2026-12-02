@@ -83,13 +83,7 @@ Como testar:
 ### 3. Deploy dos contratos na Sepolia
 ### 4. Hospedagem do frontend e do backend
 
-### **Marina, dois avisos sobre possíveis erros durante os testes locais:**
 
-- **Erro `Nonce too high`:** pode acontecer ao reiniciar a rede local do Hardhat, pois a MetaMask mantém o histórico das transações anteriores. Para resolver, entre nas configurações da MetaMask, vá até **Avançado → Limpar dados de atividade e nonce** e tente realizar a transação novamente.
-
-- **Projetos antigos aparecendo após reiniciar a blockchain:** mesmo após reiniciar o Hardhat e realizar um novo deploy, a aplicação pode continuar exibindo projetos antigos devido ao cache da MetaMask. Para resolver, acesse `chrome://extensions/`, desabilite a extensão da MetaMask por alguns segundos, habilite novamente e atualize a página da aplicação.
-
-Essas soluções funcionaram durante os testes locais. São problemas relacionados à sincronização da MetaMask com a rede de desenvolvimento, e não necessariamente à implementação dos contratos.
 
 ## Para rodar acessando máquinas da própria rede:
 ``
@@ -99,8 +93,6 @@ Descobrir o IP da máquina host, liberar conexoes
 ``
 hostname -I
 sudo ufw allow 5173/tcp
-``
-Outro Computador Acessar via:
 ``
 http://IP$DO$HOST:5173
 ``
